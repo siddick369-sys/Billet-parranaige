@@ -137,7 +137,7 @@ def inscription_view(request):
                 return redirect('reactiver_compte', token=etu.token)
     
         try:
-            etu.clean()
+        
             
             etu.generer_code()# Validation officielle
             etu.save()
