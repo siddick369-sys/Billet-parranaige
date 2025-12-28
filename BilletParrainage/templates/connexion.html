@@ -1,0 +1,329 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Connexion — IUT Ngaoundéré</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-page: #F5F1E6; /* Beige Clair */
+            --blue-night: #021526;
+            --gold: #D4AF37;
+            --gold-glow: rgba(212, 175, 55, 0.4);
+            --blue-glow: rgba(2, 21, 38, 0.3);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-page);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden; /* Important pour le tourbillon */
+            position: relative;
+        }
+
+        /* --- 1. LE TOURBILLON (Background Swirl) --- */
+        .swirl-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 150vmax; /* Très grand pour couvrir l'écran */
+            height: 150vmax;
+            z-index: 0;
+            pointer-events: none; /* Pour pouvoir cliquer à travers */
+            opacity: 0.4;
+        }
+
+        .swirl {
+            width: 100%;
+            height: 100%;
+            /* Création du tourbillon avec un dégradé conique */
+            background: repeating-conic-gradient(
+                from 0deg,
+                transparent 0deg,
+                rgba(212, 175, 55, 0.05) 10deg,
+                transparent 20deg,
+                rgba(2, 21, 38, 0.05) 30deg,
+                transparent 40deg
+            );
+            border-radius: 50%;
+            animation: rotateSwirl 60s linear infinite;
+        }
+
+        @keyframes rotateSwirl {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* --- MASQUER SUR MOBILE --- */
+        @media (max-width: 768px) {
+            .swirl-container {
+                display: none;
+            }
+        }
+
+        /* --- 2. LE CADRE PULSANT (Container) --- */
+        .pulse-wrapper {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Les cercles qui vibrent */
+        .pulse-circle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            border: 1px solid var(--gold);
+            z-index: -1;
+            opacity: 0;
+        }
+
+        .pulse-1 {
+            width: 100%; height: 100%;
+            animation: pulseWave 3s infinite;
+            border-color: var(--gold);
+        }
+        .pulse-2 {
+            width: 100%; height: 100%;
+            animation: pulseWave 3s infinite 1s; /* Délai de 1s */
+            border-color: var(--blue-night);
+        }
+        .pulse-3 {
+            width: 100%; height: 100%;
+            animation: pulseWave 3s infinite 2s; /* Délai de 2s */
+            border-color: var(--gold);
+        }
+
+        @keyframes pulseWave {
+            0% { width: 100%; height: 100%; opacity: 0.8; border-width: 2px; }
+            100% { width: 160%; height: 160%; opacity: 0; border-width: 0px; }
+        }
+
+        /* --- 3. LA CARTE DE CONNEXION --- */
+        .login-card {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 40px;
+            border-radius: 50%; /* Forme ronde pour aller avec les pulsations */
+            width: 350px;
+            height: 350px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(2, 21, 38, 0.15);
+            border: 2px solid var(--gold);
+            backdrop-filter: blur(5px);
+            position: relative;
+        }
+
+        h2 {
+            color: var(--blue-night);
+            margin: 0 0 20px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 1.5rem;
+        }
+
+        p { color: #666; font-size: 0.9rem; margin-bottom: 20px; max-width: 80%; }
+
+        form { width: 85%; }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #ccc;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+            background: rgba(255, 255, 255, 0.8);
+            text-align: center;
+            transition: 0.3s;
+            box-sizing: border-box;
+        }
+
+        input:focus {
+            border-color: var(--blue-night);
+            box-shadow: 0 0 10px var(--blue-glow);
+        }
+
+        button {
+            background: var(--blue-night);
+            color: var(--gold);
+            border: 1px solid var(--gold);
+            padding: 12px;
+            border-radius: 25px;
+            width: 100%;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 15px;
+            transition: 0.3s;
+            text-transform: uppercase;
+        }
+
+        button:hover {
+            background: var(--gold);
+            color: var(--blue-night);
+            box-shadow: 0 0 15px var(--gold-glow);
+        }
+
+        a { color: var(--blue-night); text-decoration: none; font-weight: 600; }
+        a:hover { text-decoration: underline; color: var(--gold); }
+
+        /* --- LOADER STYLES --- */
+        .loader-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: var(--bg-page); z-index: 9999;
+            display: flex; justify-content: center; align-items: center;
+            transition: opacity 0.5s ease, visibility 0.5s;
+        }
+        .loader-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        .hud-loader { position: relative; width: 250px; height: 250px; display: flex; justify-content: center; align-items: center; }
+        .ring { position: absolute; border-radius: 50%; border: 2px solid transparent; }
+        .ring-1 { width: 100%; height: 100%; border-top: 2px solid var(--gold); border-bottom: 2px solid var(--gold); animation: spin 3s linear infinite; }
+        .ring-2 { width: 80%; height: 80%; border: 1px dashed var(--blue-night); opacity: 0.7; animation: spin 8s linear infinite reverse; }
+        .ring-3 { width: 65%; height: 65%; border-left: 4px solid var(--gold); border-right: 4px solid var(--blue-night); animation: spin 2s ease-in-out infinite; }
+        .percentage { color: var(--blue-night); font-size: 2rem; font-weight: bold; font-family: 'Courier New', monospace; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Messages */
+        .message-bubble { position: fixed; top: 20px; right: 20px; padding: 15px; border-radius: 8px; color: white; z-index: 2000; animation: fadeIn 0.5s ease; font-size: 0.9rem;}
+        .message-error { background: #e84118; }
+        .message-success { background: #2ed573; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+    </style>
+</head>
+<body>
+
+    <div class="loader-overlay" id="pageLoader">
+        <div class="hud-loader">
+            <div class="ring ring-4" style="border:1px solid rgba(0,0,0,0.1)"></div>
+            <div class="ring ring-1"></div>
+            <div class="ring ring-2"></div>
+            <div class="ring ring-3"></div>
+            <div class="percentage" id="loading-text">0%</div>
+        </div>
+    </div>
+
+    <div class="swirl-container">
+        <div class="swirl"></div>
+    </div>
+
+    <div class="pulse-wrapper">
+        <div class="pulse-circle pulse-1"></div>
+        <div class="pulse-circle pulse-2"></div>
+        <div class="pulse-circle pulse-3"></div>
+
+        <div class="login-card">
+            <h2>Connexion</h2>
+            <p>Accédez à votre espace IUT</p>
+            <form method="post">
+                {% csrf_token %}
+                <input type="email" name="email" placeholder="Email institutionnel" required>
+                <input type="password" name="mot_de_passe" placeholder="Mot de passe" required>
+                <input type="text" name="website" id="website" style="display:none;">
+                <button type="submit">Se connecter</button>
+            </form>
+            <p style="margin-top:15px;font-size:0.8em;">
+                Nouveau ? <a href="{% url 'inscription' %}">Créer un compte</a>
+            </p>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message-bubble message-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+<script>
+    // --- Configuration du Loader ---
+    const loader = document.getElementById('pageLoader');
+    const textElement = document.getElementById('loading-text');
+    let loadInterval;
+
+    function startLoaderAnimation(duration = 1000, callback) {
+        let load = 0;
+        clearInterval(loadInterval); 
+        loader.classList.remove('loader-hidden'); 
+        
+        loadInterval = setInterval(() => {
+            load++;
+            textElement.innerText = `${load}%`;
+            if (load > 99) {
+                clearInterval(loadInterval);
+                if (callback) callback(); 
+            }
+        }, duration / 100); 
+    }
+
+    // --- 1. Gestion Intelligente du Formulaire ---
+    const form = document.querySelector('form');
+    
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            // Récupération des valeurs
+            const pass1 = document.getElementById("password").value;
+            const pass2 = document.getElementById("confirm_password").value;
+            
+            // Étape A : Validation Personnalisée (Mots de passe)
+            if (pass1 !== pass2) {
+                e.preventDefault(); // On bloque l'envoi
+                alert("⚠️ ERREUR : Les mots de passe ne correspondent pas !");
+                return; // On arrête tout ici, le loader ne part pas
+            }
+
+            // Étape B : Validation Longueur
+            if (pass1.length < 8) {
+                e.preventDefault();
+                alert("🔒 SÉCURITÉ : 8 caractères minimum requis.");
+                return;
+            }
+
+            // Étape C : Si on arrive ici, tout est bon !
+            // On ne fait PAS de preventDefault(), on laisse le formulaire partir vers le serveur.
+            // On lance juste le visuel :
+            startLoaderAnimation(10000); // Durée longue, le rechargement de page l'interrompra
+        });
+    }
+
+    // --- 2. Chargement Initial de la page ---
+    window.addEventListener('load', () => {
+        startLoaderAnimation(1200, () => {
+            loader.classList.add('loader-hidden'); 
+        });
+    });
+
+    // --- 3. Navigation (Liens uniquement) ---
+    document.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', function(e) {
+            const targetUrl = this.getAttribute('href');
+            const targetBlank = this.getAttribute('target') === '_blank';
+            const isAnchor = targetUrl.startsWith('#');
+
+            if (targetUrl && !targetBlank && !isAnchor) {
+                e.preventDefault(); 
+                startLoaderAnimation(800, () => {
+                    window.location.href = targetUrl;
+                });
+            }
+        });
+    });
+
+    // NOTE : J'ai supprimé la partie "document.querySelectorAll('button')" 
+    // car elle entrait en conflit avec la validation du formulaire.
+</script>
+</body>
+</html>

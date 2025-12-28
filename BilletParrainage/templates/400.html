@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Requête invalide - 400{% endblock %}
+
+{% block content %}
+<div style="text-align:center; margin-top:100px;">
+  <h1 style="font-size:3rem;">⚠️ 400</h1>
+  <p>La requête envoyée n’est pas valide. Vérifiez les informations transmises.</p>
+  <a href="{% url 'accueil' %}" style="color:var(--accent-color); font-weight:600;">Retour à l’accueil</a>
+</div>
+{% endblock %}

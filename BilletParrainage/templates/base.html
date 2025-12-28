@@ -1,0 +1,174 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Billet de Parrainage - IUT Ngaoundéré{% endblock %}</title>
+
+    <!-- Police et CSS -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+
+    <style>
+        :root {
+            --primary-color: #2c2c2c;
+            --accent-color: #6c5ce7;
+            --bg-page: #fcaa85;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-page);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ✅ HEADER GLOBAL */
+        header {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: #fff;
+            padding: 12px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-content {
+            width: 90%;
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .iut-logo {
+            height: 45px;
+            background: #fff;
+            border-radius: 8px;
+            padding: 4px;
+        }
+
+        .header-text h1 {
+            font-size: 1.2rem;
+            margin: 0;
+        }
+
+        .header-text p {
+            margin: 0;
+            font-size: 0.85rem;
+            color: #ddd;
+        }
+
+        /* ✅ CONTENU GLOBAL */
+        main {
+            flex: 1;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 20px;
+            box-sizing: border-box;
+        }
+
+        /* ✅ LOADER GLOBAL */
+        #loader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.95); z-index: 2000;
+            display: flex; justify-content: center; align-items: center;
+            transition: opacity 0.5s;
+        }
+        #loader.hidden { opacity: 0; pointer-events: none; }
+        .spinner {
+            width: 50px; height: 50px;
+            border: 5px solid #f3f3f3; border-top: 5px solid #333;
+            border-radius: 50%; animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* ✅ MESSAGES DJANGO */
+        .message-bubble {
+            position: fixed;
+            top: 20px; right: 20px;
+            background: #333;
+            color: #fff;
+            padding: 15px 20px;
+            border-radius: 8px;
+            z-index: 3000;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            animation: slideIn 0.5s ease-out;
+            opacity: 1;
+        }
+        .message-success { background: #2ed573; }
+        .message-error { background: #ff4757; }
+        .message-warning { background: #ffa502; }
+
+        @keyframes slideIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <div id="loader"><div class="spinner"></div></div>
+
+    <!-- ✅ HEADER -->
+    <header>
+        <div class="header-content">
+            <img src="{% static 'images/logo-iut.png' %}" alt="Logo IUT" class="iut-logo">
+            <div class="header-text">
+                <h1>IUT de Ngaoundéré</h1>
+                <p>Institut Universitaire de Technologie</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- ✅ CONTENU PAGE -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- ✅ MESSAGES DJANGO -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message-bubble {% if message.tags %}message-{{ message.tags }}{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% block extra_js %}{% endblock %}
+
+    <script>
+        /* ✅ Loader */
+        window.addEventListener("load", () => {
+            const loader = document.getElementById("loader");
+            if (loader) loader.classList.add("hidden");
+        });
+
+        /* ✅ Auto-disparition des messages */
+        document.addEventListener("DOMContentLoaded", () => {
+            const messages = document.querySelectorAll(".message-bubble");
+            messages.forEach(msg => {
+                setTimeout(() => {
+                    msg.style.transition = "opacity 0.5s, transform 0.5s";
+                    msg.style.opacity = "0";
+                    msg.style.transform = "translateY(-10px)";
+                    setTimeout(() => msg.remove(), 500);
+                }, 5000);
+            });
+        });
+    </script>
+</body>
+</html>

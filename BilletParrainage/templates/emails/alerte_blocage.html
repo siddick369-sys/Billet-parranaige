@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>🔒 Alerte de sécurité — Compte bloqué</title>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f5f6fa;
+            color: #333;
+            padding: 0;
+            margin: 0;
+        }
+        .container {
+            background: #fff;
+            max-width: 600px;
+            margin: 40px auto;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+        h2 {
+            color: #e84118;
+            text-align: center;
+        }
+        .info {
+            background: #f1f2f6;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .code {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2f3542;
+            text-align: center;
+            background: #dcdde1;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .btn {
+            display: inline-block;
+            background: #273c75;
+            color: #fff;
+            text-decoration: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px auto;
+            display: block;
+        }
+        footer {
+            margin-top: 30px;
+            font-size: 0.8rem;
+            color: #888;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>🔒 Compte temporairement bloqué</h2>
+    <p>Bonjour <strong>{{ prenom }} {{ nom }}</strong>,</p>
+
+    <p>Des tentatives répétées d’annulation ont été détectées sur votre compte Billet de Parrainage.</p>
+
+    <div class="info">
+        <p><strong>Adresse IP :</strong> {{ ip }}</p>
+        <p><strong>Appareil :</strong> {{ user_agent }}</p>
+    </div>
+
+    <p>Pour sécuriser votre compte, il a été temporairement bloqué.  
+    Vous pouvez le réactiver en utilisant le code ci-dessous :</p>
+
+    <div class="code">{{ code }}</div>
+
+    <a href="{{ lien_reactivation }}" class="btn">🔓 Réactiver mon compte</a>
+
+    <footer>
+        Université de Ngaoundéré — IUT | Service Informatique<br>
+        Cet e-mail a été envoyé automatiquement, merci de ne pas y répondre.
+    </footer>
+</div>
+</body>
+</html>

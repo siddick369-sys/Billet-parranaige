@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Code de vérification - Billet de Parrainage IUT Ngaoundéré</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', Arial, sans-serif;
+      background-color: #f4f6f8;
+      color: #333;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 40px auto;
+      background: #ffffff;
+      border-radius: 10px;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(45deg, #004aad, #0096ff);
+      color: #fff;
+      text-align: center;
+      padding: 25px 15px;
+    }
+
+    .header img {
+      width: 80px;
+      margin-bottom: 10px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .content {
+      padding: 25px 30px;
+      text-align: left;
+    }
+
+    .content h2 {
+      color: #004aad;
+      margin-bottom: 10px;
+    }
+
+    .code-box {
+      background: #f3f9ff;
+      border: 2px dashed #004aad;
+      text-align: center;
+      font-size: 30px;
+      font-weight: bold;
+      color: #004aad;
+      letter-spacing: 4px;
+      padding: 15px;
+      margin: 25px 0;
+      border-radius: 8px;
+    }
+
+    .btn {
+      display: inline-block;
+      background: linear-gradient(45deg, #004aad, #0096ff);
+      color: white;
+      padding: 12px 25px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .btn:hover {
+      background: linear-gradient(45deg, #007bff, #00bfff);
+    }
+
+    .footer {
+      background-color: #004aad;
+      color: #fff;
+      text-align: center;
+      padding: 15px 10px;
+      font-size: 13px;
+    }
+
+    .highlight {
+      color: #ffa502;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/University_of_Ngaound%C3%A9r%C3%A9_logo.png" alt="Logo IUT Ngaoundéré">
+      <h1>Billet de Parrainage — IUT Ngaoundéré</h1>
+    </div>
+
+    <div class="content">
+      <h2>Bonjour {{ prenom }},</h2>
+      <p>Merci pour votre inscription sur la plateforme du <strong>Billet de Parrainage Étudiant</strong> de l’IUT de Ngaoundéré.</p>
+      <p>Veuillez utiliser le code suivant pour vérifier votre adresse e-mail :</p>
+
+      <div class="code-box">
+        {{ code }}
+      </div>
+
+      <p>Ce code est valable pendant <span class="highlight">10 minutes</span>.  
+         Entrez-le sur la page de vérification pour compléter votre inscription.</p>
+
+      <p style="text-align:center; margin-top:30px;">
+        <a href="{{ verification_url }}" class="btn">Vérifier mon compte</a>
+      </p>
+
+      <p style="margin-top: 25px; font-size:14px; color:#555;">
+        Si vous n’êtes pas à l’origine de cette demande, ignorez simplement cet e-mail.
+      </p>
+    </div>
+
+    <div class="footer">
+      © {{ current_year }} IUT de Ngaoundéré — Tous droits réservés<br>
+      <em>Projet Billet de Parrainage Étudiant</em>
+    </div>
+  </div>
+</body>
+</html>

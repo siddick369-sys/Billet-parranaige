@@ -1,0 +1,238 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reconnexion sécurisée – IUT Ngaoundéré</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #2c3e50, #4ca1af);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            color: #333;
+        }
+
+        .card {
+            background: #fff;
+            padding: 40px 50px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            width: 90%;
+            max-width: 420px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: #555;
+            font-size: 0.95rem;
+            margin-bottom: 25px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: #4ca1af;
+        }
+
+        button {
+            background: #0984e3;
+            border: none;
+            color: #fff;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: 0.3s;
+            width: 100%;
+        }
+
+        button:hover {
+            background: #74b9ff;
+            transform: translateY(-2px);
+        }
+
+        .logo {
+            font-weight: 600;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            color: #2c3e50;
+        }
+
+        .messages {
+            margin-bottom: 15px;
+        }
+
+        .message {
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .message.error { background: #ff7675; color: white; }
+        .message.success { background: #55efc4; color: #1e272e; }
+
+        .footer {
+            margin-top: 20px;
+            font-size: 0.8rem;
+            color: #888;
+        }
+    </style>
+        <style>
+    /* --- Overlay qui couvre tout l'écran --- */
+.loader-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #F5F1E6; /* Ton fond Beige */
+    z-index: 9999; /* Toujours au-dessus de tout */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 0.5s ease, visibility 0.5s;
+}
+
+/* Classe pour cacher le loader */
+.loader-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none; /* Permet de cliquer sur le site une fois caché */
+}
+
+/* --- (Garde ton CSS précédent pour .hud-loader, .ring, etc.) --- */
+.hud-loader { position: relative; width: 250px; height: 250px; display: flex; justify-content: center; align-items: center; }
+.ring { position: absolute; border-radius: 50%; border: 2px solid transparent; }
+.ring-1 { width: 100%; height: 100%; border-top: 2px solid #D4AF37; border-bottom: 2px solid #D4AF37; animation: spin 3s linear infinite; }
+.ring-2 { width: 80%; height: 80%; border: 1px dashed #003366; opacity: 0.7; animation: spin 8s linear infinite reverse; }
+.ring-3 { width: 65%; height: 65%; border-left: 4px solid #D4AF37; border-right: 4px solid #003366; animation: spin 2s ease-in-out infinite; }
+.ring-4 { width: 115%; height: 115%; border: 1px solid rgba(0, 51, 102, 0.1); }
+.percentage { color: #003366; font-size: 2rem; font-weight: bold; font-family: 'Courier New', monospace; }
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+</style>
+
+</head>
+<body>
+<div class="loader-overlay" id="pageLoader">
+    <div class="hud-loader">
+        <div class="ring ring-4"></div>
+        <div class="ring ring-1"></div>
+        <div class="ring ring-2"></div>
+        <div class="ring ring-3"></div>
+        <div class="percentage" id="loading-text">0%</div>
+    </div>
+</div>
+
+
+    <div class="card">
+        <div class="logo">🎓 IUT Ngaoundéré</div>
+
+        <h2>Reconnexion sécurisée</h2>
+        <p>Veuillez entrer le code à 6 chiffres que vous avez reçu par email :</p>
+
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <input type="text" name="code" maxlength="6" placeholder="Entrez votre code de reconnexion" required>
+            <button type="submit">🔐 Vérifier le code</button>
+        </form>
+
+        <div class="footer">
+            IUT Ngaoundéré – Service Billet de Parrainage
+        </div>
+    </div>
+    
+<script>
+    // --- Configuration ---
+    const loader = document.getElementById('pageLoader');
+    const textElement = document.getElementById('loading-text');
+    let loadInterval;
+
+    // Fonction pour lancer l'animation du pourcentage
+    function startLoaderAnimation(duration = 1000, callback) {
+        let load = 0;
+        clearInterval(loadInterval); // Sécurité pour éviter les conflits
+        loader.classList.remove('loader-hidden'); // Montrer le loader
+        
+        loadInterval = setInterval(() => {
+            load++;
+            textElement.innerText = `${load}%`;
+
+            if (load > 99) {
+                clearInterval(loadInterval);
+                if (callback) callback(); // Exécuter l'action après le 100%
+            }
+        }, duration / 100); // Calcule la vitesse pour que ça dure le temps voulu
+    }
+
+    // --- 1. Au Chargement de la page (Initial Load) ---
+    window.addEventListener('load', () => {
+        // Simule un chargement de 1.5 secondes
+        startLoaderAnimation(1500, () => {
+            loader.classList.add('loader-hidden'); // Cacher le loader
+        });
+    });
+
+    // --- 2. Au Clic sur les Liens (Navigation) ---
+    document.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', function(e) {
+            const targetUrl = this.getAttribute('href');
+            const targetBlank = this.getAttribute('target') === '_blank';
+            const isAnchor = targetUrl.startsWith('#');
+
+            // On déclenche SEULEMENT si c'est un lien interne normal
+            if (targetUrl && !targetBlank && !isAnchor) {
+                e.preventDefault(); // Bloque le changement de page immédiat
+                
+                // Affiche le loader rapidement (800ms) puis change de page
+                startLoaderAnimation(800, () => {
+                    window.location.href = targetUrl;
+                });
+            }
+        });
+    });
+
+    // --- 3. Au Clic sur les Boutons ---
+    document.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', function() {
+            // Affiche le loader. 
+            // Note : Si le bouton ne change pas de page, le loader restera affiché.
+            // Si c'est pour une action AJAX, tu devras appeler `loader.classList.add('loader-hidden')` à la fin de ta requête.
+            startLoaderAnimation(2000, () => {
+                // Optionnel : recacher le loader si le bouton ne recharge pas la page
+                // loader.classList.add('loader-hidden'); 
+            });
+        });
+    });
+</script>
+
+</body>
+</html>

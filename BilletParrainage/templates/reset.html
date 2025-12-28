@@ -1,0 +1,465 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🔐 Réinitialisation du mot de passe</title>
+      <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-color: #F5F1E6;       /* Beige */
+      --primary: #003366;        /* Bleu Nuit */
+      --accent: #D4AF37;         /* Doré */
+      --error: #b71c1c;          /* Rouge système */
+      --success: #2e7d32;        /* Vert système */
+      --glass: rgba(255, 255, 255, 0.85);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: var(--bg-color);
+      /* Fond Grille Technique */
+      background-image: 
+        linear-gradient(rgba(0, 51, 102, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 51, 102, 0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--primary);
+    }
+
+    /* --- Conteneur HUD --- */
+    .container {
+      position: relative;
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      padding: 50px 40px;
+      width: 90%;
+      max-width: 450px;
+      text-align: center;
+      /* Bordures et ombres techniques */
+      border: 1px solid rgba(0, 51, 102, 0.1);
+      box-shadow: 
+        0 15px 35px rgba(0, 51, 102, 0.15),
+        0 0 0 1px rgba(212, 175, 55, 0.2) inset;
+      
+      /* Forme futuriste (Clip-path) */
+      clip-path: polygon(
+        20px 0, 100% 0, 
+        100% calc(100% - 20px), calc(100% - 20px) 100%, 
+        0 100%, 0 20px
+      );
+    }
+
+    /* Décors de coins (Brackets) */
+    .container::before, .container::after {
+      content: '';
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      border: 2px solid var(--accent);
+      transition: all 0.3s ease;
+    }
+    .container::before { top: 0; left: 0; border-right: none; border-bottom: none; }
+    .container::after { bottom: 0; right: 0; border-left: none; border-top: none; }
+
+    h1 {
+      color: var(--primary);
+      font-size: 2rem;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    /* Sous-titre technique */
+    .sub-header {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--accent);
+      letter-spacing: 2px;
+      margin-bottom: 25px;
+      display: block;
+      opacity: 0.9;
+    }
+
+    p {
+      color: var(--primary);
+      margin-bottom: 30px;
+      font-size: 0.95rem;
+      opacity: 0.8;
+      font-family: 'Roboto Mono', monospace;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      text-align: left;
+    }
+
+    /* --- Inputs Futuristes --- */
+    input {
+      width: 100%;
+      padding: 15px;
+      background: rgba(0, 51, 102, 0.03);
+      border: 1px solid rgba(0, 51, 102, 0.2);
+      color: var(--primary);
+      font-family: 'Roboto Mono', monospace;
+      font-size: 0.9rem;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      background: #fff;
+      box-shadow: 0 0 10px rgba(212, 175, 55, 0.15);
+      border-left: 4px solid var(--accent); /* Indicateur visuel */
+    }
+
+    input::placeholder {
+      color: rgba(0, 51, 102, 0.4);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+    }
+
+    /* --- Bouton Cyber --- */
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: 1px solid var(--primary);
+      padding: 15px;
+      font-size: 1.1rem;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: 0.4s;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      background: transparent;
+      color: var(--primary);
+      box-shadow: 0 0 15px rgba(0, 51, 102, 0.2);
+    }
+    
+    /* Messages Django */
+    .messages-box {
+      margin-bottom: 20px;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 0.85rem;
+    }
+    .error { color: var(--error); border-left: 3px solid var(--error); padding-left: 10px; background: rgba(183, 28, 28, 0.05); padding: 10px; }
+    .success { color: var(--success); border-left: 3px solid var(--success); padding-left: 10px; background: rgba(46, 125, 50, 0.05); padding: 10px; }
+
+    /* Lien retour */
+    a.back-link {
+      display: inline-block;
+      margin-top: 30px;
+      text-decoration: none;
+      color: var(--primary);
+      font-family: 'Roboto Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 600;
+      opacity: 0.6;
+      transition: 0.3s;
+      border-bottom: 1px dashed transparent;
+    }
+    a.back-link:hover {
+      opacity: 1;
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* --- Loader CSS (Adapté aux couleurs) --- */
+    .loader-overlay {
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background-color: var(--bg-color);
+        background-image: 
+          linear-gradient(rgba(0, 51, 102, 0.03) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(0, 51, 102, 0.03) 1px, transparent 1px);
+        background-size: 40px 40px;
+        z-index: 9999;
+        display: flex; justify-content: center; align-items: center;
+        transition: opacity 0.5s ease, visibility 0.5s;
+    }
+    .loader-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .hud-loader { position: relative; width: 200px; height: 200px; display: flex; justify-content: center; align-items: center; }
+    .ring { position: absolute; border-radius: 50%; border: 2px solid transparent; }
+    .ring-1 { width: 100%; height: 100%; border-top: 2px solid var(--accent); border-bottom: 2px solid var(--accent); animation: spin 2s linear infinite; }
+    .ring-2 { width: 80%; height: 80%; border: 1px dashed var(--primary); opacity: 0.6; animation: spin 6s linear infinite reverse; }
+    .ring-3 { width: 60%; height: 60%; border-left: 4px solid var(--accent); border-right: 4px solid var(--primary); animation: spin 1.5s ease-in-out infinite; }
+    .ring-4 { width: 120%; height: 120%; border: 1px solid rgba(0, 51, 102, 0.1); }
+    .percentage { color: var(--primary); font-size: 1.5rem; font-weight: 700; font-family: 'Roboto Mono', monospace; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    /* --- Style de la Modale Custom --- */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0, 51, 102, 0.6); /* Fond bleu nuit semi-transparent */
+  backdrop-filter: blur(5px);
+  z-index: 10000; /* Au-dessus de tout */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: opacity 0.3s ease;
+}
+
+.modal-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.modal-content {
+  background: #F5F1E6; /* Beige */
+  border: 1px solid #B71C1C; /* Rouge Erreur */
+  border-left: 5px solid #B71C1C;
+  padding: 30px;
+  width: 90%;
+  max-width: 400px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+  font-family: 'Rajdhani', sans-serif;
+  position: relative;
+  /* Coins coupés */
+  clip-path: polygon(
+    15px 0, 100% 0, 
+    100% calc(100% - 15px), calc(100% - 15px) 100%, 
+    0 100%, 0 15px
+  );
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+  border-bottom: 1px dashed #B71C1C;
+  padding-bottom: 10px;
+}
+
+.modal-header h3 {
+  margin: 0;
+  color: #B71C1C;
+  text-transform: uppercase;
+  font-size: 1.5rem;
+  letter-spacing: 1px;
+}
+
+.modal-icon {
+  font-size: 1.5rem;
+  animation: pulse 1s infinite;
+}
+
+#modalMessage {
+  font-family: 'Roboto Mono', monospace;
+  color: #003366; /* Bleu nuit */
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin-bottom: 25px;
+}
+
+#closeModalBtn {
+  width: 100%;
+  padding: 12px;
+  background: #B71C1C;
+  color: white;
+  border: none;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+#closeModalBtn:hover {
+  background: #8E1616;
+}
+  </style>
+</head>
+<body>
+
+  <div class="loader-overlay" id="pageLoader">
+    <div class="hud-loader">
+        <div class="ring ring-4"></div>
+        <div class="ring ring-1"></div>
+        <div class="ring ring-2"></div>
+        <div class="ring ring-3"></div>
+        <div class="percentage" id="loading-text">0%</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <h1>Réinitialisation</h1>
+    <span class="sub-header">SECURE_PROTOCOL // V.2.0</span>
+    
+    <p>Veuillez définir votre nouvelle clé d'accès au système.</p>
+
+    {% if messages %}
+      <div class="messages-box">
+      {% for message in messages %}
+        <div class="{% if message.tags %}{{ message.tags }}{% endif %}">
+           > {{ message }}
+        </div>
+      {% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="input-group">
+        <input type="password" name="password" id="password" placeholder="Nouveau mot de passe" required>
+      </div>
+      <div class="input-group">
+        <input type="password" name="confirm_password" id="confirm_password" placeholder="Confirmer le mot de passe" required>
+      </div>
+      <button type="submit">CONFIRMER_ACCÈS</button>
+    </form>
+
+    <a href="{% url 'dashboard' etudiant.token %}" class="back-link">
+      &lt; REVENIR AU TABLEAU DE BORD
+    </a>
+  </div>
+  <div id="errorModal" class="modal-overlay modal-hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <span class="modal-icon">⚠️</span>
+      <h3 id="modalTitle">SYSTEM_ALERT</h3>
+    </div>
+    <p id="modalMessage">Message d'erreur ici...</p>
+    <button id="closeModalBtn">ACQUITTER</button>
+  </div>
+</div>
+<script>
+    // --- 1. GESTION DE LA MODALE ---
+    const modal = document.getElementById('errorModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalMessage = document.getElementById('modalMessage');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+
+    // Fonction pour afficher la modale
+    function showError(titre, message) {
+        modalTitle.innerText = titre;
+        modalMessage.innerText = message;
+        modal.classList.remove('modal-hidden');
+    }
+
+    // Fonction pour cacher la modale
+    closeModalBtn.addEventListener('click', () => {
+        modal.classList.add('modal-hidden');
+    });
+
+    // Fermer si on clique en dehors de la boîte
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+            modal.classList.add('modal-hidden');
+        }
+    });
+
+    // --- 2. CONFIGURATION DU LOADER ---
+    const loader = document.getElementById('pageLoader');
+    const textElement = document.getElementById('loading-text');
+    let loadInterval;
+
+    function startLoaderAnimation(duration = 1000, callback) {
+        let load = 0;
+        clearInterval(loadInterval); 
+        loader.classList.remove('loader-hidden'); 
+        
+        loadInterval = setInterval(() => {
+            load++;
+            textElement.innerText = `${load}%`;
+
+            if (load > 99) {
+                clearInterval(loadInterval);
+                if (callback) callback(); 
+            }
+        }, duration / 100); 
+    }
+
+    // --- 3. VALIDATION DU FORMULAIRE ET LANCEMENT ---
+    const form = document.querySelector("form");
+
+    if (form) {
+        form.addEventListener("submit", function(e) {
+            const pass1 = document.getElementById("password").value;
+            const pass2 = document.getElementById("confirm_password").value;
+            
+            // Regex de complexité
+            const complexityRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).+$/;
+
+            // Étape A : Mots de passe identiques
+            if (pass1 !== pass2) {
+                e.preventDefault(); // Bloque tout
+                showError("ERREUR_PROTOCOL", "Les séquences de sécurité ne correspondent pas. Veuillez ressaisir les mots de passe à l'identique.");
+                return; // Arrête le script, le loader ne se lancera pas
+            } 
+            
+            // Étape B : Longueur (Min 8)
+            else if (pass1.length < 8) {
+                e.preventDefault(); // Bloque tout
+                showError("SÉCURITÉ_FAIBLE", "Longueur insuffisante. Le système requiert une chaîne de 8 caractères minimum.");
+                return; // Arrête le script
+            }
+
+            // Étape C : Complexité (Maj, Min, Chiffre, Spécial)
+            else if (!complexityRegex.test(pass1)) {
+                e.preventDefault(); // Bloque tout
+                showError(
+                    "COMPLEXITÉ_REQUISE", 
+                    "Le mot de passe doit contenir au moins :\n• 1 Majuscule\n• 1 Minuscule\n• 1 Chiffre\n• 1 Caractère spécial (!@#...)"
+                );
+                return; // Arrête le script
+            }
+
+            // Étape D : SUCCÈS TOTAL
+            // Si on arrive ici, c'est que toutes les conditions ci-dessus sont fausses (donc le mot de passe est bon).
+            // On ne met PAS de e.preventDefault() ici car on veut que le formulaire parte au serveur.
+            
+            // On lance l'animation maintenant que tout est validé
+            startLoaderAnimation(10000); 
+        });
+    }
+
+    // --- 4. ANIMATIONS GLOBALES (Chargement page & Liens) ---
+    
+    // Au Chargement de la page
+    window.addEventListener('load', () => {
+        startLoaderAnimation(1200, () => {
+            loader.classList.add('loader-hidden'); 
+        });
+    });
+
+    // Au clic sur les liens de navigation (hors formulaires)
+    document.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', function(e) {
+            const targetUrl = this.getAttribute('href');
+            const targetBlank = this.getAttribute('target') === '_blank';
+            const isAnchor = targetUrl.startsWith('#');
+
+            if (targetUrl && !targetBlank && !isAnchor) {
+                e.preventDefault(); 
+                startLoaderAnimation(800, () => {
+                    window.location.href = targetUrl;
+                });
+            }
+        });
+    });
+
+    // NOTE : J'ai supprimé le bloc "document.querySelectorAll('button')" qui posait problème.
+</script>
+</body>
+</html>

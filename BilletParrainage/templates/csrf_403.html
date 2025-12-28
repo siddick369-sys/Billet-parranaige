@@ -1,0 +1,252 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>⚠️ Sécurité Système — CSRF</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+  <style>
+    :root {
+      --bg-dark-beige: #E6E0D4;  /* Beige plus foncé/terreux */
+      --primary: #003366;        /* Bleu Nuit */
+      --accent: #D4AF37;         /* Doré */
+      --danger: #B71C1C;         /* Rouge Alerte */
+      --glass: rgba(255, 255, 255, 0.90);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: var(--bg-dark-beige);
+      /* Grille technique en arrière-plan */
+      background-image: 
+        linear-gradient(rgba(183, 28, 28, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 51, 102, 0.05) 1px, transparent 1px);
+      background-size: 50px 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--primary);
+      overflow-y: auto;
+    }
+
+    /* --- Carte d'Erreur --- */
+    .error-card {
+      position: relative;
+      background: var(--glass);
+      backdrop-filter: blur(15px);
+      padding: 60px 40px;
+      width: 90%;
+      max-width: 600px;
+      text-align: center;
+      /* Bordure rouge d'alerte mais fine */
+      border: 1px solid rgba(183, 28, 28, 0.3);
+      box-shadow: 
+        0 20px 50px rgba(0, 51, 102, 0.2),
+        0 0 0 1px rgba(212, 175, 55, 0.1) inset;
+      
+      /* Forme Octogonale allongée */
+      clip-path: polygon(
+        30px 0, 100% 0, 
+        100% calc(100% - 30px), calc(100% - 30px) 100%, 
+        0 100%, 0 30px
+      );
+    }
+
+    /* Indicateurs d'angle (Danger) */
+    .error-card::before, .error-card::after {
+      content: '';
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--danger);
+      transition: all 0.3s ease;
+      opacity: 0.6;
+    }
+    .error-card::before { top: 0; left: 0; border-right: none; border-bottom: none; }
+    .error-card::after { bottom: 0; right: 0; border-left: none; border-top: none; }
+
+    /* Icône Warning animée */
+    .alert-icon {
+      font-size: 3.5rem;
+      color: var(--danger);
+      margin-bottom: 10px;
+      display: inline-block;
+      text-shadow: 0 0 15px rgba(183, 28, 28, 0.4);
+      animation: blink 2s infinite;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      text-transform: uppercase;
+      margin: 0 0 10px 0;
+      font-weight: 700;
+      letter-spacing: 2px;
+      position: relative;
+    }
+    
+    .error-code {
+      display: block;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 1rem;
+      color: var(--accent);
+      letter-spacing: 3px;
+      margin-bottom: 25px;
+      border-bottom: 1px solid rgba(0, 51, 102, 0.1);
+      padding-bottom: 15px;
+    }
+
+    /* Zone de description */
+    p {
+      font-size: 1.1em;
+      line-height: 1.6;
+      margin-bottom: 30px;
+    }
+
+    /* Fausse console système */
+    .system-log {
+      background: rgba(0, 51, 102, 0.05);
+      border-left: 3px solid var(--danger);
+      text-align: left;
+      padding: 15px;
+      margin-bottom: 30px;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--primary);
+      opacity: 0.9;
+    }
+    .system-log span { display: block; margin-bottom: 5px; }
+    .log-time { color: var(--accent); font-weight: bold; }
+
+    /* Bouton retour */
+    a.btn-return {
+      display: inline-block;
+      padding: 15px 40px;
+      background: var(--danger); /* Bouton rouge pour urgence */
+      color: white;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-decoration: none;
+      clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+      transition: 0.3s;
+      box-shadow: 0 5px 15px rgba(183, 28, 28, 0.3);
+    }
+
+    a.btn-return:hover {
+      background: #8e1616;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(183, 28, 28, 0.5);
+    }
+
+    /* Animations */
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+    /* --- Loader CSS (Adapté au fond plus sombre) --- */
+    .loader-overlay {
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background-color: var(--bg-dark-beige); /* Match le body */
+        z-index: 9999;
+        display: flex; justify-content: center; align-items: center;
+        transition: opacity 0.5s ease, visibility 0.5s;
+    }
+    .loader-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .hud-loader { position: relative; width: 200px; height: 200px; display: flex; justify-content: center; align-items: center; }
+    .ring { position: absolute; border-radius: 50%; border: 2px solid transparent; }
+    .ring-1 { width: 100%; height: 100%; border-top: 2px solid var(--accent); border-bottom: 2px solid var(--accent); animation: spin 2s linear infinite; }
+    .ring-2 { width: 80%; height: 80%; border: 1px dashed var(--primary); opacity: 0.6; animation: spin 6s linear infinite reverse; }
+    .ring-3 { width: 60%; height: 60%; border-left: 4px solid var(--danger); border-right: 4px solid var(--primary); animation: spin 1.5s ease-in-out infinite; }
+    .ring-4 { width: 120%; height: 120%; border: 1px solid rgba(0, 51, 102, 0.1); }
+    .percentage { color: var(--primary); font-size: 1.5rem; font-weight: 700; font-family: 'Roboto Mono', monospace; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+  </style>
+</head>
+<body>
+
+  <div class="loader-overlay" id="pageLoader">
+    <div class="hud-loader">
+        <div class="ring ring-4"></div>
+        <div class="ring ring-1"></div>
+        <div class="ring ring-2"></div>
+        <div class="ring ring-3"></div>
+        <div class="percentage" id="loading-text">0%</div>
+    </div>
+  </div>
+
+  <div class="error-card">
+    <div class="alert-icon">⚠️</div>
+    <h1>Erreur de Sécurité</h1>
+    <span class="error-code">CODE: 403_FORBIDDEN // CSRF_FAILURE</span>
+
+    <div class="system-log">
+        <span><span class="log-time">> SYSTEM:</span> Vérification du jeton de sécurité...</span>
+        <span><span class="log-time">> STATUS:</span> <span style="color: var(--danger)">ÉCHEC</span> (Token manquant ou invalide)</span>
+        <span><span class="log-time">> CAUSE:</span> Session expirée ou formulaire obsolète.</span>
+    </div>
+
+    <p>
+      Le système a bloqué votre requête pour protéger vos données. <br>
+      Veuillez recharger la page ou vous reconnecter pour obtenir un nouveau jeton sécurisé.
+    </p>
+
+    <a href="{% url 'inscription' %}" class="btn-return">
+      &lt; RECHARGER LE SYSTÈME
+    </a>
+  </div>
+
+  <script>
+    // --- Configuration ---
+    const loader = document.getElementById('pageLoader');
+    const textElement = document.getElementById('loading-text');
+    let loadInterval;
+
+    function startLoaderAnimation(duration = 1000, callback) {
+        let load = 0;
+        clearInterval(loadInterval); 
+        loader.classList.remove('loader-hidden'); 
+        
+        loadInterval = setInterval(() => {
+            load++;
+            textElement.innerText = `${load}%`;
+
+            if (load > 99) {
+                clearInterval(loadInterval);
+                if (callback) callback(); 
+            }
+        }, duration / 100); 
+    }
+
+    // Load Initial
+    window.addEventListener('load', () => {
+        startLoaderAnimation(1000, () => {
+            loader.classList.add('loader-hidden'); 
+        });
+    });
+
+    // Navigation
+    document.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', function(e) {
+            const targetUrl = this.getAttribute('href');
+            const targetBlank = this.getAttribute('target') === '_blank';
+            const isAnchor = targetUrl.startsWith('#');
+
+            if (targetUrl && !targetBlank && !isAnchor) {
+                e.preventDefault(); 
+                startLoaderAnimation(800, () => {
+                    window.location.href = targetUrl;
+                });
+            }
+        });
+    });
+  </script>
+
+</body>
+</html>

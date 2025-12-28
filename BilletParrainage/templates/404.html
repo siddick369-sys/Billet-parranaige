@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="error-container">
+    <div class="error-card">
+        <h1>🔍 404</h1>
+        <p>Oups ! La page que vous cherchez n’existe pas.</p>
+        <a href="/" class="btn-home">Retour à l’accueil</a>
+    </div>
+</div>
+<style>
+.error-container {
+    display:flex; justify-content:center; align-items:center;
+    height:100vh; background:linear-gradient(45deg,#0056A6,#001F54);
+    color:#fff;
+}
+.error-card { text-align:center; padding:40px; border-radius:10px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2);}
+.btn-home{padding:10px 20px; border-radius:5px; background:#FDC500; color:#001F54; font-weight:bold; text-decoration:none;}
+.btn-home:hover{background:#fff; color:#001F54;}
+</style>
+{% endblock %}

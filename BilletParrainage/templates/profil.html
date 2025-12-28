@@ -1,0 +1,559 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Billet de Parrainage — Profil</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-page: #F5F1E6; /* Beige Sable */
+            --blue-night: #021526; /* Bleu Nuit */
+            --gold: #D4AF37; /* Or */
+            --gold-glow: rgba(212, 175, 55, 0.5);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.3);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-page);
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden; /* Important pour les décors qui dépassent */
+            position: relative;
+        }
+
+        /* --- 2. DÉCORATION DROITE : HALO & PARTICULES --- */
+        .decor-right {
+            position: absolute;
+            right: -10%;
+            top: 20%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, var(--gold-glow) 0%, transparent 70%);
+            z-index: 0;
+            filter: blur(40px);
+            opacity: 0.6;
+            animation: pulseHalo 5s ease-in-out infinite;
+        }
+
+        .particle {
+            position: absolute;
+            background: var(--gold);
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: floatUp 10s linear infinite;
+        }
+        
+        /* Positionnement manuel de quelques particules dans le halo */
+        .p1 { width: 6px; height: 6px; right: 10%; top: 60%; animation-duration: 8s; }
+        .p2 { width: 4px; height: 4px; right: 15%; top: 50%; animation-duration: 12s; }
+        .p3 { width: 8px; height: 8px; right: 5%; top: 55%; animation-duration: 15s; }
+        .p4 { width: 5px; height: 5px; right: 12%; top: 65%; animation-duration: 9s; }
+
+        @keyframes pulseHalo {
+            0%, 100% { transform: scale(1); opacity: 0.6; }
+            50% { transform: scale(1.2); opacity: 0.4; }
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+
+        /* --- 3. LA CARTE DE VERRE (Container) --- */
+        .card-wrapper {
+            position: relative;
+            width: 450px;
+            padding: 4px; /* Espace pour le cadre lumineux */
+            border-radius: 20px;
+            z-index: 10;
+            overflow: hidden; /* Masque ce qui dépasse du border-radius */
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+        }
+
+        /* --- 4. L'ANIMATION DU CADRE (Lumière qui tourne) --- */
+        .card-wrapper::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            /* Le gradient conique crée l'effet de rotation */
+            background: conic-gradient(
+                transparent, 
+                var(--gold), 
+                transparent 30%, 
+                var(--blue-night), 
+                transparent 60%
+            );
+            animation: rotateBorder 4s linear infinite;
+            z-index: 0;
+        }
+
+        @keyframes rotateBorder {
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Le contenu interne (Glassmorphism) */
+        .glass-card {
+            position: relative;
+            background: rgba(255, 255, 255, 0.65); /* Fond blanc laiteux */
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 16px; /* Légèrement moins que le wrapper */
+            padding: 40px;
+            text-align: center;
+            z-index: 1;
+        }
+
+        /* --- 5. CONTENU & TYPOGRAPHIE --- */
+        h2 {
+            color: var(--blue-night);
+            margin-top: 0;
+            font-size: 1.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 2px solid var(--gold);
+            display: inline-block;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+        }
+
+        p {
+            color: var(--blue-night);
+            font-size: 1.1rem;
+            margin: 15px 0;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dashed rgba(2, 21, 38, 0.2);
+            padding-bottom: 5px;
+        }
+
+        strong { color: var(--gold); font-weight: 600; }
+
+        /* Boutons */
+        button {
+            background: linear-gradient(135deg, var(--blue-night), #1a3c5e);
+            color: #fff;
+            border: 1px solid var(--gold);
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-size: 1rem;
+            margin-top: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            font-weight: 600;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-3px);
+            background: var(--gold);
+            color: var(--blue-night);
+            box-shadow: 0 0 20px var(--gold-glow);
+        }
+
+        .already-present {
+            background: rgba(46, 213, 115, 0.2);
+            color: #27ae60;
+            border: 1px solid #27ae60;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        .already-present:hover { transform: none; background: rgba(46, 213, 115, 0.2); color: #27ae60; }
+
+        /* --- 6. MODAL (Style Glass) --- */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(2, 21, 38, 0.6); /* Fond sombre bleu nuit */
+            backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 30px 40px;
+            border-radius: 20px;
+            box-shadow: 0 0 30px var(--gold-glow);
+            border: 1px solid var(--gold);
+            text-align: center;
+            width: 300px;
+            animation: zoomIn 0.3s ease;
+        }
+
+        @keyframes zoomIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-content h3 { color: var(--blue-night); margin-top: 0; }
+
+        input {
+            padding: 12px;
+            width: 100%;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            margin-top: 15px;
+            box-sizing: border-box;
+            outline: none;
+            text-align: center;
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 10px var(--gold-glow);
+        }
+
+        .btn-cancel {
+            background: transparent;
+            color: #d63031;
+            border: 1px solid #d63031;
+            margin-top: 10px;
+        }
+        .btn-cancel:hover { background: #d63031; color: white; }
+
+        /* Mobile Responsive */
+        @media (max-width: 500px) {
+            .card-wrapper { width: 90%; }
+            .decor-left { left: -50px; width: 300px; }
+            .decor-right { right: -20%; }
+        }
+        /* --- Overlay qui couvre tout l'écran --- */
+.loader-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #F5F1E6; /* Ton fond Beige */
+    z-index: 9999; /* Toujours au-dessus de tout */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 0.5s ease, visibility 0.5s;
+}
+
+/* Classe pour cacher le loader */
+.loader-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none; /* Permet de cliquer sur le site une fois caché */
+}
+
+/* --- (Garde ton CSS précédent pour .hud-loader, .ring, etc.) --- */
+.hud-loader { position: relative; width: 250px; height: 250px; display: flex; justify-content: center; align-items: center; }
+.ring { position: absolute; border-radius: 50%; border: 2px solid transparent; }
+.ring-1 { width: 100%; height: 100%; border-top: 2px solid #D4AF37; border-bottom: 2px solid #D4AF37; animation: spin 3s linear infinite; }
+.ring-2 { width: 80%; height: 80%; border: 1px dashed #003366; opacity: 0.7; animation: spin 8s linear infinite reverse; }
+.ring-3 { width: 65%; height: 65%; border-left: 4px solid #D4AF37; border-right: 4px solid #003366; animation: spin 2s ease-in-out infinite; }
+.ring-4 { width: 115%; height: 115%; border: 1px solid rgba(0, 51, 102, 0.1); }
+.percentage { color: #003366; font-size: 2rem; font-weight: bold; font-family: 'Courier New', monospace; }
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .message-error { background: #e84118; }
+        .message-success { background: #2ed573; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        #canvas-container {
+            width: 40%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* Fond beige légèrement différent pour délimiter la zone (optionnel) */
+            background-color: #efe6dd;
+            border-right: 1px solid #d0c4b4;
+        }
+        
+        canvas {
+            /* Important pour que le canvas n'ait pas de fond propre */
+            background-color: transparent;
+        }
+        /* Contenu à droite */
+        
+    </style>
+    
+</head>
+<body>
+    
+    <div class="loader-overlay" id="pageLoader">
+    <div class="hud-loader">
+        <div class="ring ring-4"></div>
+        <div class="ring ring-1"></div>
+        <div class="ring ring-2"></div>
+        <div class="ring ring-3"></div>
+        <div class="percentage" id="loading-text">0%</div>
+    </div>
+</div>
+
+        
+
+<div class="decor-right"></div> <div class="particle p1"></div>
+    <div class="particle p2"></div>
+    <div class="particle p3"></div>
+    <div class="particle p4"></div>
+
+    <div class="card-wrapper">
+        <div class="glass-card">
+            <h2>🎟️ Billet Profil</h2>
+            
+            <p><strong>Nom :</strong> <span>{{ etudiant.nom }}</span></p>
+            <p><strong>Prénom :</strong> <span>{{ etudiant.prenom }}</span></p>
+            <p><strong>Email :</strong> <span style="font-size:0.9rem">{{ etudiant.email }}</span></p>
+            <p><strong>Mot de passe :</strong> <span>{{ etudiant.mot_de_passe_clair|slice:":2" }}****{{ etudiant.mot_de_passe_clair|slice:"-2:" }}</span></p>
+            <p>
+                <strong>Présence :</strong> 
+                {% if etudiant.est_present %}
+                    <span style="color:#27ae60; font-weight:bold;">🟢 Présent</span>
+                {% else %}
+                    <span style="color:#e74c3c; font-weight:bold;">🔴 Absent</span>
+                {% endif %}
+            </p>
+
+            {% if not etudiant.est_present %}
+                <button id="openModal">✅ Valider la présence</button>
+            {% else %}
+                <button class="already-present" disabled>Validé ✔️</button>
+            {% endif %}
+        </div>
+    </div>
+
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <form method="post">
+                {% csrf_token %}
+                <h3>🔐 Accès Vigile</h3>
+                <p style="font-size:0.8rem; color:#666; justify-content:center; border:none;">Entrez le code de validation</p>
+                <input type="password" name="code_vigile" placeholder="Code secret" required autofocus>
+                
+                <button type="submit" style="width:100%">Confirmer</button>
+                <button type="button" id="closeModal" class="btn-cancel" style="width:100%">Annuler</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById("modal");
+        const openBtn = document.getElementById("openModal");
+        const closeBtn = document.getElementById("closeModal");
+
+        if(openBtn) {
+            openBtn.addEventListener("click", () => {
+                modal.style.display = "flex";
+                // Animation d'entrée pour l'input
+                document.querySelector("input[name='code_vigile']").focus();
+            });
+        }
+
+        if(closeBtn) {
+            closeBtn.addEventListener("click", () => modal.style.display = "none");
+        }
+
+        window.addEventListener("click", e => { 
+            if(e.target === modal) modal.style.display = "none"; 
+        });
+    </script>
+    <script>
+    // --- Configuration ---
+    const loader = document.getElementById('pageLoader');
+    const textElement = document.getElementById('loading-text');
+    let loadInterval;
+
+    // Fonction pour lancer l'animation du pourcentage
+    function startLoaderAnimation(duration = 1000, callback) {
+        let load = 0;
+        clearInterval(loadInterval); // Sécurité pour éviter les conflits
+        loader.classList.remove('loader-hidden'); // Montrer le loader
+        
+        loadInterval = setInterval(() => {
+            load++;
+            textElement.innerText = `${load}%`;
+
+            if (load > 99) {
+                clearInterval(loadInterval);
+                if (callback) callback(); // Exécuter l'action après le 100%
+            }
+        }, duration / 100); // Calcule la vitesse pour que ça dure le temps voulu
+    }
+
+    // --- 1. Au Chargement de la page (Initial Load) ---
+    window.addEventListener('load', () => {
+        // Simule un chargement de 1.5 secondes
+        startLoaderAnimation(1500, () => {
+            loader.classList.add('loader-hidden'); // Cacher le loader
+        });
+    });
+
+    // --- 2. Au Clic sur les Liens (Navigation) ---
+    document.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', function(e) {
+            const targetUrl = this.getAttribute('href');
+            const targetBlank = this.getAttribute('target') === '_blank';
+            const isAnchor = targetUrl.startsWith('#');
+
+            // On déclenche SEULEMENT si c'est un lien interne normal
+            if (targetUrl && !targetBlank && !isAnchor) {
+                e.preventDefault(); // Bloque le changement de page immédiat
+                
+                // Affiche le loader rapidement (800ms) puis change de page
+                startLoaderAnimation(800, () => {
+                    window.location.href = targetUrl;
+                });
+            }
+        });
+    });
+
+    // --- 3. Au Clic sur les Boutons ---
+    document.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', function() {
+            // Affiche le loader. 
+            // Note : Si le bouton ne change pas de page, le loader restera affiché.
+            // Si c'est pour une action AJAX, tu devras appeler `loader.classList.add('loader-hidden')` à la fin de ta requête.
+            startLoaderAnimation(2000, () => {
+                // Optionnel : recacher le loader si le bouton ne recharge pas la page
+                loader.classList.add('loader-hidden'); 
+            });
+        });
+    });
+</script>
+
+    <script>
+        const canvas = document.getElementById('sphereCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // --- Configuration ---
+        // Nombre de points (attention, trop de points + lignes = ralentissement)
+        const particleCount = 350;
+        // Rayon réduit (était 150 avant)
+        const sphereRadius = 100;
+        const rotationSpeed = 0.008;
+        const perspective = 300;
+        // Distance max pour relier deux points par une ligne
+        const connectionDistance = 25;
+        // Couleur des points et lignes (Bleu marine RGB)
+        const baseColor = '10, 40, 90';
+
+        let particles = [];
+        let angleY = 0;
+        let angleX = 0; // Ajout d'une légère rotation sur X pour le dynamisme
+
+        function resizeCanvas() {
+            canvas.width = canvas.parentElement.offsetWidth;
+            canvas.height = canvas.parentElement.offsetHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < particleCount; i++) {
+                // Fibonacci Sphere algorithm
+                const phi = Math.acos(-1 + (2 * i) / particleCount);
+                const theta = Math.sqrt(particleCount * Math.PI) * phi;
+                particles.push({
+                    x: sphereRadius * Math.cos(theta) * Math.sin(phi),
+                    y: sphereRadius * Math.sin(theta) * Math.sin(phi),
+                    z: sphereRadius * Math.cos(phi),
+                    // On stockera les positions 2D projetées ici à chaque frame
+                    sx: 0,
+                    sy: 0,
+                    scale: 0
+                });
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+
+            angleY += rotationSpeed;
+            angleX += rotationSpeed * 0.3; // Rotation plus lente sur X
+
+            const cosY = Math.cos(angleY),
+                sinY = Math.sin(angleY);
+            const cosX = Math.cos(angleX),
+                sinX = Math.sin(angleX);
+
+            // 1. Calculer les positions projetées (2D) de TOUS les points
+            particles.forEach(p => {
+                // Rotation Y
+                let rotX = p.x * cosY - p.z * sinY;
+                let rotZ = p.z * cosY + p.x * sinY;
+                // Rotation X (pour incliner légèrement la sphère)
+                let rotY = p.y * cosX - rotZ * sinX;
+                rotZ = rotZ * cosX + p.y * sinX;
+
+                const scale = perspective / (perspective + rotZ + sphereRadius + 20);
+
+                // Stockage des résultats 2D pour l'étape de dessin des lignes
+                p.sx = cx + rotX * scale;
+                p.sy = cy + rotY * scale;
+                p.scale = scale;
+                // Stockage de la position 3D réelle pour le calcul de distance des lignes
+                p.rx = rotX;
+                p.ry = rotY;
+                p.rz = rotZ;
+            });
+
+            // 2. Dessiner les LIGNES (Connexions)
+            // On dessine les lignes AVANT les points pour qu'elles soient "derrière"
+            ctx.lineWidth = 0.5;
+            for (let i = 0; i < particleCount; i++) {
+                for (let j = i + 1; j < particleCount; j++) {
+                    const p1 = particles[i];
+                    const p2 = particles[j];
+
+                    // Calcul de distance 3D réelle entre les deux points
+                    const dx = p1.rx - p2.rx;
+                    const dy = p1.ry - p2.ry;
+                    const dz = p1.rz - p2.rz;
+                    const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+
+                    // Si ils sont proches, on dessine une ligne
+                    if (dist < connectionDistance) {
+                        // L'opacité dépend de la proximité (dist) et de la profondeur moyenne (scale)
+                        const avgScale = (p1.scale + p2.scale) / 2;
+                        // Plus ils sont loin (dist grande), plus c'est transparent
+                        const linkOpacity = (1 - dist / connectionDistance) * avgScale * 0.6;
+
+                        ctx.beginPath();
+                        ctx.moveTo(p1.sx, p1.sy);
+                        ctx.lineTo(p2.sx, p2.sy);
+                        ctx.strokeStyle = `rgba(${baseColor}, ${linkOpacity})`;
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            // 3. Dessiner les POINTS (Particules)
+            particles.forEach(p => {
+                // Calcul d'opacité amélioré pour fond clair : 
+                // Les points du fond deviennent très vite transparents
+                const alpha = Math.max(0.05, (p.scale - 0.3) * 2);
+                const size = 2 * p.scale;
+
+                ctx.beginPath();
+                ctx.fillStyle = `rgba(${baseColor}, ${alpha})`;
+                ctx.arc(p.sx, p.sy, size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        initParticles();
+        animate();
+    </script>
+</body>
+</html>

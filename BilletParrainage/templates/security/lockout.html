@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="lockout-container">
+  <h2>🔒 Compte verrouillé</h2>
+  <p>Vous avez dépassé le nombre maximal de tentatives autorisées.</p>
+  <p>Veuillez patienter quelques minutes avant de réessayer.</p>
+  <a href="{% url 'login' %}" class="btn">Retour à la connexion</a>
+</div>
+
+<style>
+.lockout-container {
+  text-align: center;
+  margin-top: 15%;
+  font-family: 'Poppins', sans-serif;
+}
+.lockout-container h2 {
+  color: #e74c3c;
+}
+.btn {
+  background: #333;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 20px;
+  text-decoration: none;
+}
+.btn:hover {
+  background: #555;
+}
+</style>
+{% endblock %}

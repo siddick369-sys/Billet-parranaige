@@ -1,0 +1,272 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🔒 Compte bloqué — IUT Ngaoundéré</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-color: #F5F1E6;       /* Beige */
+      --primary: #003366;        /* Bleu Nuit */
+      --accent: #D4AF37;         /* Doré */
+      --error: #b71c1c;          /* Rouge sombre technique */
+      --glass: rgba(255, 255, 255, 0.85);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Rajdhani', sans-serif;
+      background-color: var(--bg-color);
+      /* Effet de grille technique subtile sur le fond beige */
+      background-image: 
+        linear-gradient(rgba(0, 51, 102, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 51, 102, 0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      color: var(--primary);
+      overflow: hidden;
+    }
+
+    /* --- La Carte "HUD" --- */
+    .card {
+      position: relative;
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 50px 40px;
+      max-width: 500px;
+      width: 90%;
+      text-align: center;
+      /* Bordure technique double */
+      border: 1px solid rgba(0, 51, 102, 0.1);
+      box-shadow: 
+        0 10px 40px rgba(0, 51, 102, 0.1),
+        0 0 0 1px rgba(212, 175, 55, 0.3) inset; /* Liseré doré interne */
+      
+      /* Forme futuriste avec coins coupés */
+      clip-path: polygon(
+        20px 0, 100% 0, 
+        100% calc(100% - 20px), calc(100% - 20px) 100%, 
+        0 100%, 0 20px
+      );
+    }
+
+    /* Éléments décoratifs aux coins (Brackets) */
+    .card::before, .card::after {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--accent);
+      transition: all 0.3s ease;
+    }
+    .card::before { top: 0; left: 0; border-right: none; border-bottom: none; }
+    .card::after { bottom: 0; right: 0; border-left: none; border-top: none; }
+
+    h1 {
+      color: var(--primary);
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-weight: 700;
+      position: relative;
+      display: inline-block;
+    }
+    
+    h1::after {
+      content: 'ACCESS_DENIED';
+      display: block;
+      font-size: 0.7rem;
+      color: var(--error);
+      letter-spacing: 4px;
+      margin-top: 5px;
+      font-family: 'Roboto Mono', monospace;
+    }
+
+    .icon-lock {
+      font-size: 3rem;
+      margin-bottom: 15px;
+      display: inline-block;
+      filter: drop-shadow(0 0 5px rgba(183, 28, 28, 0.4));
+      animation: pulse 2s infinite;
+    }
+
+    p {
+      color: var(--primary);
+      margin-bottom: 25px;
+      line-height: 1.6;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 0.95rem;
+      opacity: 0.8;
+    }
+
+    /* Bouton Cyber */
+    a.btn-cyber {
+      display: inline-block;
+      padding: 15px 35px;
+      background: transparent;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border: 2px solid var(--primary);
+      position: relative;
+      overflow: hidden;
+      transition: 0.4s;
+      z-index: 1;
+    }
+
+    a.btn-cyber::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: var(--primary);
+      transition: 0.4s;
+      z-index: -1;
+      transform: skewX(-20deg);
+    }
+
+    a.btn-cyber:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+    }
+
+    a.btn-cyber:hover::before {
+      left: 100%; /* Slide effect */
+    }
+
+    /* --- Overlay Loader --- */
+    .loader-overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-color: var(--bg-color);
+      /* Même grille pour le loader */
+      background-image: 
+        linear-gradient(rgba(0, 51, 102, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 51, 102, 0.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+      z-index: 9999;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 0.5s ease, visibility 0.5s;
+    }
+
+    .loader-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* --- Loader Rings Styles --- */
+    .hud-loader { position: relative; width: 200px; height: 200px; display: flex; justify-content: center; align-items: center; }
+    .ring { position: absolute; border-radius: 50%; border: 2px solid transparent; }
+    
+    /* Ring 1: Or Tournant */
+    .ring-1 { width: 100%; height: 100%; border-top: 2px solid var(--accent); border-bottom: 2px solid var(--accent); animation: spin 2s linear infinite; box-shadow: 0 0 10px rgba(212, 175, 55, 0.2); }
+    
+    /* Ring 2: Bleu Pointillés */
+    .ring-2 { width: 80%; height: 80%; border: 1px dashed var(--primary); opacity: 0.6; animation: spin 6s linear infinite reverse; }
+    
+    /* Ring 3: Accents épais */
+    .ring-3 { width: 60%; height: 60%; border-left: 4px solid var(--accent); border-right: 4px solid var(--primary); animation: spin 1.5s ease-in-out infinite; }
+    
+    /* Ring 4: Cercle statique fin */
+    .ring-4 { width: 120%; height: 120%; border: 1px solid rgba(0, 51, 102, 0.1); }
+    
+    .percentage { color: var(--primary); font-size: 1.5rem; font-weight: 700; font-family: 'Roboto Mono', monospace; letter-spacing: -1px; }
+
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    @keyframes pulse { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.1); opacity: 0.8; } 100% { transform: scale(1); opacity: 1; } }
+
+  </style>
+</head>
+<body>
+
+<div class="loader-overlay" id="pageLoader">
+    <div class="hud-loader">
+        <div class="ring ring-4"></div>
+        <div class="ring ring-1"></div>
+        <div class="ring ring-2"></div>
+        <div class="ring ring-3"></div>
+        <div class="percentage" id="loading-text">0%</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="icon-lock">🚫</div>
+    <h1>Compte Bloqué</h1>
+    
+    <p>
+      IDENTIFICATION_ECHEC :: Le système a détecté de multiples tentatives non autorisées.<br>
+      Votre accès a été temporairement suspendu par mesure de sécurité.
+    </p>
+    
+    <p style="font-size: 0.8rem; border-top: 1px dashed var(--primary); padding-top: 15px;">
+      Veuillez consulter le terminal de messagerie (E-mail) pour la procédure de réinitialisation.
+    </p>
+    
+    <a href="{% url 'connexion' %}" class="btn-cyber">
+      &lt; REINITIALISER_SESSION /&gt;
+    </a>
+</div>
+
+<script>
+    // --- Configuration ---
+    const loader = document.getElementById('pageLoader');
+    const textElement = document.getElementById('loading-text');
+    let loadInterval;
+
+    function startLoaderAnimation(duration = 1000, callback) {
+        let load = 0;
+        clearInterval(loadInterval);
+        loader.classList.remove('loader-hidden');
+        
+        loadInterval = setInterval(() => {
+            load++;
+            textElement.innerText = `${load}%`;
+
+            if (load > 99) {
+                clearInterval(loadInterval);
+                if (callback) callback();
+            }
+        }, duration / 100);
+    }
+
+    window.addEventListener('load', () => {
+        startLoaderAnimation(1200, () => {
+            loader.classList.add('loader-hidden');
+        });
+    });
+
+    document.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', function(e) {
+            const targetUrl = this.getAttribute('href');
+            const targetBlank = this.getAttribute('target') === '_blank';
+            const isAnchor = targetUrl.startsWith('#');
+
+            if (targetUrl && !targetBlank && !isAnchor) {
+                e.preventDefault();
+                startLoaderAnimation(800, () => {
+                    window.location.href = targetUrl;
+                });
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

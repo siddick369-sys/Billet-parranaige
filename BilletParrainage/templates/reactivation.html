@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+    :root {
+        /* --- PALETTE DE COULEURS --- */
+        --bg-page: #EBE5CE; /* Beige Sable */
+        --card-bg: #021526; /* Bleu Nuit Profond */
+        --gold: #D4AF37;    /* Or Métallique */
+        --gold-dim: rgba(212, 175, 55, 0.3);
+        --text-white: #ffffff;
+    }
+
+    body {
+        background-color: var(--bg-page);
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: 'Poppins', sans-serif;
+        overflow: hidden; /* Pour éviter les scrollbars pendant l'animation */
+    }
+
+    /* --- 1. LE CONTENEUR PRINCIPAL (Cercle Coding City) --- */
+    .interface-wrapper {
+        position: relative;
+        width: 450px;
+        height: 450px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    /* --- 2. L'ANNEAU QUI TOURNE (Généré par JS) --- */
+    .rotating-ring {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        /* Animation lente et fluide pour mobile */
+        animation: rotateCity 30s linear infinite;
+    }
+
+    .tick {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 8px;  /* Épaisseur du trait */
+        height: 30px; /* Longueur du trait */
+        background: linear-gradient(to bottom, var(--gold), var(--gold-dim));
+        border-radius: 4px;
+        /* La magie opère ici : on déplace le trait du centre vers l'extérieur */
+        transform-origin: 0 0; 
+    }
+
+    @keyframes rotateCity {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    /* --- 3. LE CŒUR (La Carte Bleu Nuit) --- */
+    .central-card {
+        position: relative;
+        width: 320px;
+        height: 320px;
+        background: var(--card-bg);
+        border-radius: 50%; /* Cercle parfait au centre */
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        padding: 20px;
+        z-index: 10;
+        /* Ombres pour détacher la carte du fond beige */
+        box-shadow: 
+            0 0 50px rgba(0,0,0,0.2),
+            inset 0 0 30px rgba(0,0,0,0.8);
+        border: 2px solid var(--gold-dim);
+    }
+
+    /* --- 4. TYPOGRAPHIE & FORMULAIRE --- */
+    .central-card h2 {
+        color: var(--gold);
+        font-size: 1.5rem;
+        margin: 0 0 10px 0;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .central-card p {
+        color: #aaa;
+        font-size: 0.85rem;
+        margin-bottom: 25px;
+        max-width: 80%;
+        line-height: 1.4;
+    }
+
+    form {
+        width: 85%;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    input {
+        width: 100%;
+        padding: 12px;
+        border-radius: 25px; /* Style "Pillule" comme l'image */
+        border: 1px solid var(--gold);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text-white);
+        text-align: center;
+        font-size: 1rem;
+        outline: none;
+        box-sizing: border-box;
+        transition: 0.3s;
+    }
+
+    input:focus {
+        box-shadow: 0 0 15px var(--gold-dim);
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    button {
+        width: 100%;
+        padding: 12px;
+        border-radius: 25px;
+        border: none;
+        background: var(--gold);
+        color: var(--card-bg); /* Texte foncé sur fond or */
+        font-weight: bold;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+        box-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+    }
+
+    button:hover {
+        transform: scale(1.05);
+        background: #fff;
+    }
+
+    /* --- STYLE DU LOADER (Ton code conservé) --- */
+    .loader-overlay {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background-color: var(--bg-page); z-index: 9999;
+        display: flex; justify-content: center; align-items: center;
+        transition: opacity 0.5s ease, visibility 0.5s;
+    }
+    .loader-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .hud-loader { position: relative; width: 250px; height: 250px; display: flex; justify-content: center; align-items: center; }
+    .ring { position: absolute; border-radius: 50%; border: 2px solid transparent; }
+    .ring-1 { width: 100%; height: 100%; border-top: 2px solid var(--gold); border-bottom: 2px solid var(--gold); animation: spin 3s linear infinite; }
+    .ring-2 { width: 80%; height: 80%; border: 1px dashed var(--card-bg); opacity: 0.7; animation: spin 8s linear infinite reverse; }
+    .ring-3 { width: 65%; height: 65%; border-left: 4px solid var(--gold); border-right: 4px solid var(--card-bg); animation: spin 2s ease-in-out infinite; }
+    .ring-4 { width: 115%; height: 115%; border: 1px solid rgba(2, 21, 38, 0.1); }
+    .percentage { color: var(--card-bg); font-size: 2rem; font-weight: bold; font-family: 'Courier New', monospace; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    /* Responsive Mobile */
+    @media (max-width: 500px) {
+        .interface-wrapper { transform: scale(0.8); }
+    }
+</style>
+
+<div class="loader-overlay" id="pageLoader">
+    <div class="hud-loader">
+        <div class="ring ring-4"></div>
+        <div class="ring ring-1"></div>
+        <div class="ring ring-2"></div>
+        <div class="ring ring-3"></div>
+        <div class="percentage" id="loading-text">0%</div>
+    </div>
+</div>
+
+<div class="interface-wrapper">
+    <div class="rotating-ring" id="codingCityRing"></div>
+
+    <div class="central-card">
+        <h2>🔒 Compte Bloqué</h2>
+        <p>Entrez le code de réactivation envoyé à votre adresse e-mail.</p>
+
+        <form method="post">
+            {% csrf_token %}
+            <input type="text" name="code" placeholder="Code de sécurité" required autocomplete="off">
+            <button type="submit">Réactiver</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    // --- 1. GÉNÉRATION DU CERCLE (Design Coding City) ---
+    const ringContainer = document.getElementById('codingCityRing');
+    const numberOfTicks = 60; // Nombre de traits dans le cercle
+    const radius = 200; // Rayon du cercle (éloignement du centre)
+
+    for (let i = 0; i < numberOfTicks; i++) {
+        const tick = document.createElement('div');
+        tick.classList.add('tick');
+        
+        // Calcul de l'angle pour chaque trait
+        const angle = (i / numberOfTicks) * 360;
+        
+        // On positionne le trait : Rotation + Translation vers l'extérieur
+        // L'astuce : translateY(-radius) pousse le trait loin du centre
+        tick.style.transform = `rotate(${angle}deg) translateY(-${radius}px)`;
+        
+        // Ajout d'une opacité variable pour l'effet de dégradé visuel
+        if (i % 5 === 0) {
+            tick.style.background = '#fff'; // Quelques traits blancs pour le style
+            tick.style.boxShadow = '0 0 10px #fff';
+        }
+
+        ringContainer.appendChild(tick);
+    }
+
+    // --- 2. LOGIQUE DU LOADER (Ton code existant) ---
+    const loader = document.getElementById('pageLoader');
+    const textElement = document.getElementById('loading-text');
+    let loadInterval;
+
+    function startLoaderAnimation(duration = 1000, callback) {
+        let load = 0;
+        clearInterval(loadInterval);
+        loader.classList.remove('loader-hidden');
+        
+        loadInterval = setInterval(() => {
+            load++;
+            textElement.innerText = `${load}%`;
+
+            if (load > 99) {
+                clearInterval(loadInterval);
+                if (callback) callback();
+            }
+        }, duration / 100);
+    }
+
+    window.addEventListener('load', () => {
+        startLoaderAnimation(1500, () => {
+            loader.classList.add('loader-hidden');
+        });
+    });
+
+    document.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', function(e) {
+            const targetUrl = this.getAttribute('href');
+            if (targetUrl && !targetUrl.startsWith('#') && this.getAttribute('target') !== '_blank') {
+                e.preventDefault();
+                startLoaderAnimation(800, () => {
+                    window.location.href = targetUrl;
+                });
+            }
+        });
+    });
+
+    document.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', function() {
+            // Animation simple au clic bouton
+            startLoaderAnimation(2000);
+        });
+    });
+</script>
+
+{% endblock %}

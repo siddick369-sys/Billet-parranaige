@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="error-container">
+    <div class="error-card">
+        <h1>🚫 Accès refusé</h1>
+        <p>Vous n’avez pas la permission d’accéder à cette page.</p>
+        <a href="/" class="btn-home">Retour à l’accueil</a>
+    </div>
+</div>
+
+<style>
+.error-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background: linear-gradient(to bottom right, #001F54, #0056A6);
+    color: white;
+}
+.error-card {
+    text-align: center;
+    padding: 40px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,0.2);
+}
+.btn-home {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 10px 20px;
+    background: #FDC500;
+    color: #001F54;
+    font-weight: bold;
+    text-decoration: none;
+    border-radius: 5px;
+    transition: all 0.3s;
+}
+.btn-home:hover {
+    background: #001F54;
+    color: #FDC500;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compte débloqué — IUT Ngaoundéré</title>
+  <style>
+    body {
+      font-family: 'Poppins', Arial, sans-serif;
+      background-color: #f7f7f7;
+      color: #333;
+      padding: 0;
+      margin: 0;
+    }
+    .email-container {
+      max-width: 600px;
+      margin: 30px auto;
+      background-color: #ffffff;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+    .header {
+      background-color: #2d3436;
+      color: #fff;
+      text-align: center;
+      padding: 25px 15px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 1.6em;
+      letter-spacing: 0.5px;
+    }
+    .content {
+      padding: 25px 30px;
+      line-height: 1.7;
+    }
+    .content h2 {
+      color: #2c3e50;
+    }
+    .button {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 12px 25px;
+      background-color: #0984e3;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 6px;
+      font-weight: 500;
+      transition: background 0.3s ease;
+    }
+    .button:hover {
+      background-color: #74b9ff;
+    }
+    .footer {
+      background-color: #f1f1f1;
+      color: #555;
+      text-align: center;
+      font-size: 0.9em;
+      padding: 15px;
+      border-top: 1px solid #ddd;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="email-container">
+    <div class="header">
+      <h1>Billet de Parrainage — IUT Ngaoundéré</h1>
+    </div>
+
+    <div class="content">
+      <h2>✅ Compte débloqué automatiquement</h2>
+      <p>Bonjour <strong>{{ etudiant.prenom }} {{ etudiant.nom }}</strong>,</p>
+      <p>
+        Votre compte, précédemment bloqué suite à plusieurs tentatives de saisie incorrecte,
+        a été automatiquement <strong>débloqué</strong> après 24 heures conformément à la politique de sécurité de l’IUT.
+      </p>
+      <p>
+        Vous pouvez à nouveau accéder à votre tableau de bord et effectuer vos actions habituelles
+        (consultation du billet, réinitialisation du mot de passe, etc.).
+      </p>
+
+      <p style="text-align:center;">
+        <a href="https://iut-ndere.cm/dashboard/{{ etudiant.token }}" class="button">Accéder à mon compte</a>
+      </p>
+
+      <p style="margin-top:25px;">
+        Si vous n’êtes pas à l’origine de cette action, nous vous recommandons de modifier votre mot de passe dès maintenant
+        pour sécuriser votre compte.
+      </p>
+    </div>
+
+    <div class="footer">
+      <p>Université de Ngaoundéré — IUT</p>
+      <p>© {{ now|default:2025 }} Billet de Parrainage. Tous droits réservés.</p>
+    </div>
+  </div>
+
+</body>
+</html>

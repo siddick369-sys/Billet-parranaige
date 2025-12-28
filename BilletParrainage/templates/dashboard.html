@@ -1,0 +1,474 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Billet - IUT Ngaoundéré</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* --- PALETTE DE COULEURS --- */
+            --bg-page: #EBE5CE; /* Beige "Sable" élégant */
+            --card-bg: #021526; /* Bleu Nuit Profond */
+            --gold: #D4AF37;    /* Or Métallique */
+            --gold-glow: rgba(212, 175, 55, 0.6); /* Lueur Or */
+            --text-white: #ffffff;
+            --text-muted: #a0a0a0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-page);
+            /* Légère texture bruitée pour le réalisme du fond beige */
+            background-image: radial-gradient(#d3cdb8 1px, transparent 1px);
+            background-size: 20px 20px;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* --- 1. LA CARTE (Style Image de Référence) --- */
+        .neon-card {
+            position: relative;
+            width: 380px;
+            padding: 40px 30px;
+            background: var(--card-bg);
+            border-radius: 30px;
+            text-align: center;
+            color: var(--text-white);
+            
+            /* L'effet Néon Doré autour de la carte */
+            box-shadow: 
+                0 0 20px rgba(0,0,0,0.5), /* Ombre noire pour décoller du fond beige */
+                0 0 0 2px var(--gold),      /* Bordure fine */
+                0 0 30px var(--gold-glow),  /* Lueur externe */
+                inset 0 0 20px rgba(212, 175, 55, 0.2); /* Lueur interne */
+            
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.3s ease;
+        }
+
+        .neon-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 
+                0 20px 40px rgba(0,0,0,0.6),
+                0 0 0 2px var(--gold),
+                0 0 50px var(--gold-glow);
+        }
+
+        /* Effet "Ligne lumineuse" en haut et en bas (optionnel, comme sur l'image) */
+        .neon-card::before, .neon-card::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40%;
+            height: 4px;
+            background: var(--gold);
+            border-radius: 10px;
+            box-shadow: 0 0 15px var(--gold);
+        }
+        .neon-card::before { top: -2px; }
+        .neon-card::after { bottom: -2px; }
+
+        /* --- 2. LE QR CODE (Le Cercle Lumineux central) --- */
+        .qr-wrapper {
+            position: relative;
+            width: 210px;
+            height: 210px;
+            margin: 20px auto 30px;
+            border-radius: 10%;
+            padding: 5px;
+            
+            /* L'anneau lumineux autour du QR Code */
+            border: 3px solid var(--gold);
+            box-shadow: 
+                0 0 20px var(--gold-glow),
+                inset 0 0 20px var(--gold-glow);
+            
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0,0,0,0.3);
+        }
+
+        .qr-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 10%; /* QR Code rendu rond pour le style */
+            /* Si tu veux le QR carré dans le rond, enlève border-radius: 50% ici et réduis width/height à 70% */
+        }
+
+        /* --- 3. TYPOGRAPHIE & INFO --- */
+        h2 {
+            font-size: 1.8rem;
+            margin: 0;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 0 10px rgba(255,255,255,0.3);
+        }
+
+        .status-badge {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            background: rgba(212, 175, 55, 0.1);
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+        }
+
+        .info-grid {
+            width: 100%;
+            margin-top: 30px;
+            text-align: left;
+            border-top: 1px solid rgba(212, 175, 55, 0.3);
+            padding-top: 20px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+        }
+
+        .label { color: var(--text-muted); font-size: 0.8rem; }
+        .value { color: var(--text-white); font-weight: 500; }
+
+        /* --- 4. BOUTONS STYLISÉS --- */
+        .actions-container {
+            margin-top: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+        }
+
+        .btn-neon {
+            background: transparent;
+            color: var(--text-white);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-neon:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: var(--text-white);
+            animation: flicker;
+        }
+
+        .btn-danger-neon {
+            border-color: #ff4757;
+            color: #ff4757;
+        }
+        .btn-danger-neon:hover {
+            background: rgba(255, 71, 87, 0.1);
+            box-shadow: 0 0 15px rgba(255, 71, 87, 0.4);
+        }
+
+        .btn-gold-neon {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+        .btn-gold-neon:hover {
+            background: rgba(212, 175, 55, 0.1);
+            box-shadow: 0 0 15px var(--gold-glow);
+        }
+
+        /* --- 5. MODALS (Structure identique, Design Bleu Nuit & Or) --- */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); /* Fond sombre flouté */
+            backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .modal-content {
+            background: var(--card-bg); /* Bleu Nuit */
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            border: 1px solid var(--gold);
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.3);
+            color: var(--text-white);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content h3 { color: var(--gold); margin-top: 0; }
+        .modal-content p { color: var(--text-muted); font-size: 0.9rem; }
+
+        .modal-content input {
+            width: 100%;
+            padding: 12px;
+            margin: 15px 0;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid #444;
+            border-radius: 8px;
+            color: #fff;
+            text-align: center;
+            font-size: 1.1rem;
+            outline: none;
+        }
+        .modal-content input:focus { border-color: var(--gold); }
+
+        .modal-actions { display: flex; justify-content: center; gap: 15px; margin-top: 10px; }
+
+        @keyframes fadeIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        /* --- 6. LOADER (Adapté) --- */
+        .loader-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: var(--bg-page); /* Fond Beige */
+            z-index: 9999; display: flex; justify-content: center; align-items: center;
+            transition: opacity 0.5s ease, visibility 0.5s;
+        }
+        .loader-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        
+        .hud-loader { position: relative; width: 250px; height: 250px; display: flex; justify-content: center; align-items: center; }
+        .ring { position: absolute; border-radius: 50%; border: 2px solid transparent; }
+        /* Pour le loader sur fond beige, on garde les couleurs contrastées */
+        .ring-1 { width: 100%; height: 100%; border-top: 2px solid var(--gold); border-bottom: 2px solid var(--gold); animation: spin 3s linear infinite; }
+        .ring-2 { width: 80%; height: 80%; border: 1px dashed var(--card-bg); opacity: 0.7; animation: spin 8s linear infinite reverse; }
+        .ring-3 { width: 65%; height: 65%; border-left: 4px solid var(--gold); border-right: 4px solid var(--card-bg); animation: spin 2s ease-in-out infinite; }
+        .percentage { color: var(--card-bg); font-size: 2rem; font-weight: bold; font-family: 'Courier New', monospace; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Messages */
+        .message-bubble { position: fixed; top: 20px; right: 20px; padding: 15px; background: var(--card-bg); color: #fff; border: 1px solid var(--gold); border-radius: 8px; z-index: 3000; }
+    </style>
+</head>
+<body>
+
+    <div class="loader-overlay" id="pageLoader">
+        <div class="hud-loader">
+            <div class="ring ring-4" style="border: 1px solid rgba(0,0,0,0.1)"></div>
+            <div class="ring ring-1"></div>
+            <div class="ring ring-2"></div>
+            <div class="ring ring-3"></div>
+            <div class="percentage" id="loading-text">0%</div>
+        </div>
+    </div>
+
+    <div class="neon-card">
+        <div class="qr-wrapper">
+            <img src="data:image/png;base64,{{ qr_code }}" alt="QR Code" class="qr-img">
+        </div>
+
+        <h2>{{ etudiant.nom }}</h2>
+        <p style="color: var(--gold); margin: 0; font-size: 0.9rem;">{{ etudiant.prenom }}</p>
+
+        <div class="status-badge">
+            {% if etudiant.statut == 'annule' %} ❌ ANNULÉ
+            {% elif etudiant.est_verifie %} ✅ VÉRIFIÉ
+            {% else %} ⏳ EN ATTENTE
+            {% endif %}
+        </div>
+
+        <div class="info-grid">
+            <div class="info-row">
+                <span class="label">Matricule</span>
+                <span class="value">{{ etudiant.matricule }}</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Filière</span>
+                <span class="value">{{ etudiant.filiere }}</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Parcours</span>
+                <span class="value">{{ etudiant.parcours }}</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Email</span>
+                <span class="value" style="font-size:0.8rem;">{{ etudiant.email }}</span>
+            </div>
+        </div>
+
+        <div class="actions-container">
+            <button id="btn-annuler" class="btn-neon btn-danger-neon">
+                ❌ Annuler Réservation
+            </button>
+            
+            <button id="btn-reset" class="btn-neon btn-gold-neon">
+                🔑 Changer Mot de Passe
+            </button>
+
+            <a href="{% url 'deconnexion' token=etudiant.token %}" style="text-decoration:none;">
+                <button class="btn-neon">🚪 Déconnexion</button>
+            </a>
+        </div>
+        
+        <div style="margin-top: 20px; font-size: 0.7rem; color: #555;">
+            IUT Ngaoundéré © {{ now|date:"Y" }}
+        </div>
+    </div>
+
+
+    <div id="modal-confirmation" class="modal">
+        <div class="modal-content">
+            <h3>⛔ Annulation</h3>
+            <p>Cette action est irréversible. Entrez votre mot de passe pour confirmer.</p>
+            <form method="POST" action="{% url 'annuler_inscription' token=etudiant.token %}">
+                {% csrf_token %}
+                <input type="password" name="mot_de_passe" placeholder="Votre mot de passe" required>
+                <div class="modal-actions">
+                    <button type="button" class="btn-neon" onclick="closeModal('modal-confirmation')">Retour</button>
+                    <button type="submit" class="btn-neon btn-danger-neon">Confirmer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="confirmResetModal" class="modal">
+        <div class="modal-content">
+            <h3>⚠️ Réinitialisation</h3>
+            <p>Un code de vérification vous sera envoyé par email.</p>
+            <div class="modal-actions">
+                <button id="cancelReset" class="btn-neon">Annuler</button>
+                <button id="confirmReset" class="btn-neon btn-gold-neon">Envoyer le code</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="codeResetModal" class="modal">
+        <div class="modal-content">
+            <h3>📩 Vérification</h3>
+            <p>Entrez le code à 6 chiffres reçu.</p>
+            <form id="formCodeReset" method="POST" action="{% url 'verifier_code_reset' etudiant.token %}">
+                {% csrf_token %}
+                <input type="text" name="code" id="resetCode" placeholder="______" maxlength="6" required style="letter-spacing: 5px;">
+                <div class="modal-actions">
+                    <button type="button" id="closeCodeModal" class="btn-neon">Fermer</button>
+                    <button type="submit" class="btn-neon btn-gold-neon">Valider</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message-bubble">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <script>
+        // --- GESTION DES MODALS ---
+        function closeModal(id) { document.getElementById(id).style.display = "none"; }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            // Annuler Billet
+            const btnAnnuler = document.getElementById("btn-annuler");
+            const modalAnnuler = document.getElementById("modal-confirmation");
+            if(btnAnnuler) btnAnnuler.onclick = () => modalAnnuler.style.display = "flex";
+
+            // Reset Password Logic
+            const btnReset = document.getElementById("btn-reset");
+            const confirmModal = document.getElementById("confirmResetModal");
+            const codeModal = document.getElementById("codeResetModal");
+            const cancelReset = document.getElementById("cancelReset");
+            const confirmReset = document.getElementById("confirmReset");
+            const closeCodeModal = document.getElementById("closeCodeModal");
+
+            if(btnReset) btnReset.onclick = () => confirmModal.style.display = "flex";
+            if(cancelReset) cancelReset.onclick = () => confirmModal.style.display = "none";
+            if(closeCodeModal) closeCodeModal.onclick = () => codeModal.style.display = "none";
+
+            // AJAX pour l'envoi du code
+            if(confirmReset) {
+                confirmReset.onclick = () => {
+                    confirmModal.style.display = "none";
+                    // Simulation visuelle du chargement ou appel fetch réel
+                    fetch("{% url 'demander_reinitialisation' etudiant.token %}", {
+                        method: "POST",
+                        headers: { "X-CSRFToken": "{{ csrf_token }}" },
+                    }).then(res => {
+                        if (res.ok) codeModal.style.display = "flex";
+                        else alert("Erreur d'envoi. Vérifiez votre connexion.");
+                    }).catch(err => {
+                        // Fallback si pas de backend connecté pour le test
+                        console.log("Mode test: affichage du modal code");
+                        codeModal.style.display = "flex"; 
+                    });
+                };
+            }
+
+            // Fermeture au clic dehors
+            window.onclick = (e) => {
+                if (e.target === modalAnnuler) modalAnnuler.style.display = "none";
+                if (e.target === confirmModal) confirmModal.style.display = "none";
+                if (e.target === codeModal) codeModal.style.display = "none";
+            };
+
+            // Messages disparition auto
+            setTimeout(() => {
+                document.querySelectorAll('.message-bubble').forEach(el => el.style.display = 'none');
+            }, 5000);
+        });
+
+        // --- LOADER LOGIC ---
+        const loader = document.getElementById('pageLoader');
+        const textElement = document.getElementById('loading-text');
+        
+        function startLoaderAnimation(duration = 1000) {
+            let load = 0;
+            loader.classList.remove('loader-hidden');
+            let interval = setInterval(() => {
+                load++;
+                textElement.innerText = `${load}%`;
+                if (load > 99) {
+                    clearInterval(interval);
+                    loader.classList.add('loader-hidden');
+                }
+            }, duration / 100);
+        }
+
+        window.addEventListener('load', () => startLoaderAnimation(1200));
+
+        // Links trigger loader
+        document.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', (e) => {
+                const href = link.getAttribute('href');
+                if(href && !href.startsWith('#') && link.target !== '_blank') {
+                    e.preventDefault();
+                    startLoaderAnimation(800);
+                    setTimeout(() => window.location.href = href, 800);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

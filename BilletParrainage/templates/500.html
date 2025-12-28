@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="error-container">
+    <div class="error-card">
+        <h1>⚙️ Erreur interne du serveur</h1>
+        <p>Un problème est survenu. Nos équipes de l’IUT vont le résoudre rapidement.</p>
+        <a href="/" class="btn-home">Retour à l’accueil</a>
+    </div>
+</div>
+<style>
+.error-container{display:flex;justify-content:center;align-items:center;height:100vh;background:radial-gradient(circle at top,#FDC500,#001F54);color:white;}
+.error-card{text-align:center;padding:40px;border-radius:10px;background:rgba(0,0,0,0.3);}
+.btn-home{padding:10px 20px;background:white;color:#001F54;text-decoration:none;font-weight:bold;border-radius:5px;}
+.btn-home:hover{background:#FDC500;color:#001F54;}
+</style>
+{% endblock %}

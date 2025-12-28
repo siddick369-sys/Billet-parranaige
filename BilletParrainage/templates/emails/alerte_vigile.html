@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Alerte de sécurité — Mot de passe vigile</title>
+</head>
+<body style="font-family: Arial, sans-serif; background-color: #fafafa; padding: 20px;">
+  <h2 style="color: #c0392b;">🚨 Tentatives suspectes détectées</h2>
+  <p>Des tentatives répétées de saisie du <strong>mot de passe du vigile</strong> ont été détectées.</p>
+
+  <ul>
+    <li><strong>Adresse IP :</strong> {{ ip }}</li>
+    <li><strong>Appareil :</strong> {{ user_agent }}</li>
+    <li><strong>Étudiant concerné :</strong> {{ etudiant.nom }} {{ etudiant.prenom }}</li>
+  </ul>
+
+  <p>Veuillez vérifier s’il ne s’agit pas d’un accès non autorisé.</p>
+  <p style="margin-top: 20px;">— Université de Ngaoundéré — IUT</p>
+</body>
+</html>

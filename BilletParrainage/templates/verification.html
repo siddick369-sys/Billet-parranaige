@@ -1,0 +1,333 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vérification - Billet de Parrainage IUT</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #021526; /* Bleu Nuit Profond */
+            --accent-gold: #D4AF37; /* Or Métallique */
+            --accent-gold-dim: rgba(212, 175, 55, 0.3);
+            --text-white: #EAEAEA;
+            --glass-bg: rgba(2, 21, 38, 0.85);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            /* Légère texture radiale pour donner de la profondeur */
+            background-image: radial-gradient(circle at center, #052a48 0%, #021526 70%);
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            color: var(--text-white);
+        }
+
+        /* --- 1. LE LOADER (Mise à jour couleurs) --- */
+        .loader-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: var(--bg-color); /* Fond bleu nuit */
+            z-index: 9999; display: flex; justify-content: center; align-items: center;
+            transition: opacity 0.5s ease, visibility 0.5s;
+        }
+        .loader-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        
+        .hud-loader { position: relative; width: 250px; height: 250px; display: flex; justify-content: center; align-items: center; }
+        .ring { position: absolute; border-radius: 50%; border: 2px solid transparent; }
+        .ring-1 { width: 100%; height: 100%; border-top: 2px solid var(--accent-gold); border-bottom: 2px solid var(--accent-gold); animation: spin 3s linear infinite; }
+        .ring-2 { width: 80%; height: 80%; border: 1px dashed var(--accent-gold-dim); opacity: 0.5; animation: spin 8s linear infinite reverse; }
+        .ring-3 { width: 65%; height: 65%; border-left: 4px solid var(--accent-gold); border-right: 4px solid #000; animation: spin 2s ease-in-out infinite; }
+        .percentage { color: var(--accent-gold); font-size: 2rem; font-weight: bold; font-family: 'Courier New', monospace; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* --- 2. LA STRUCTURE CIRCULAIRE (Design "Coding City") --- */
+        .interface-container {
+            position: relative;
+            width: 500px;
+            height: 500px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1000px; /* Nécessaire pour l'effet 3D */
+        }
+
+        /* Le cercle de segments (généré par JS) */
+        .segmented-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            transform-style: preserve-3d;
+            /* Animation lente de rotation 3D */
+            animation: rotate3dRing 20s linear infinite;
+        }
+
+        /* Chaque petit trait du cercle */
+        .segment {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 6px; /* Épaisseur du trait */
+            height: 25px; /* Longueur du trait */
+            background: var(--accent-gold);
+            transform-origin: 0 250px; /* Rayon du cercle (moitié de 500px) */
+            box-shadow: 0 0 10px var(--accent-gold-dim);
+        }
+
+        /* Dégradé sur les segments pour l'effet de profondeur */
+        .segment:nth-child(even) { opacity: 0.6; height: 20px; }
+        .segment:nth-child(4n) { background: #fff; opacity: 0.8; }
+
+        /* Le contenu central (Formulaire) */
+        .central-content {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            background: var(--glass-bg);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            box-shadow: 0 0 50px rgba(0,0,0,0.8), inset 0 0 20px rgba(212, 175, 55, 0.1);
+            backdrop-filter: blur(5px);
+            z-index: 10;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        /* --- ELEMENTS DU FORMULAIRE --- */
+        .logo-img {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+            margin-bottom: 10px;
+            border-radius: 50%;
+            background: #fff;
+            padding: 5px;
+            box-shadow: 0 0 15px var(--accent-gold);
+        }
+
+        h2 {
+            margin: 5px 0 15px;
+            font-size: 1.2rem;
+            color: var(--accent-gold);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        p {
+            font-size: 0.8rem;
+            color: #aaa;
+            margin-bottom: 20px;
+            max-width: 80%;
+        }
+
+        /* Inputs arrondis style pillule */
+        .input-group {
+            width: 80%;
+            margin-bottom: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 30px;
+            border: 2px solid var(--accent-gold-dim);
+            background: transparent;
+            color: #fff;
+            text-align: center;
+            font-size: 1.2rem;
+            letter-spacing: 5px;
+            outline: none;
+            transition: all 0.3s;
+            font-family: 'Courier New', monospace;
+        }
+
+        input:focus {
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 15px var(--accent-gold-dim);
+        }
+
+        /* Bouton Valider */
+        .btn-submit {
+            background: var(--accent-gold);
+            color: #021526;
+            border: none;
+            padding: 12px 40px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-transform: uppercase;
+            box-shadow: 0 0 20px var(--accent-gold-dim);
+        }
+
+        .btn-submit:hover {
+            transform: scale(1.05);
+            background: #fff;
+            box-shadow: 0 0 30px rgba(255,255,255,0.5);
+        }
+
+        /* Actions secondaires (Renvoyer / Annuler) */
+        .secondary-actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 15px;
+            font-size: 0.8rem;
+        }
+        
+        .btn-link {
+            background: none;
+            border: none;
+            color: #888;
+            cursor: pointer;
+            text-decoration: underline;
+            transition: color 0.3s;
+        }
+        .btn-link:hover { color: var(--accent-gold); }
+        .text-danger:hover { color: #ff4d4d; }
+
+        /* Timer */
+        #timer { font-size: 0.8rem; color: var(--accent-gold); margin-top: 10px; }
+
+        /* Animations */
+        @keyframes rotate3dRing {
+            0% { transform: rotateX(20deg) rotateY(0deg) rotateZ(0deg); }
+            100% { transform: rotateX(20deg) rotateY(0deg) rotateZ(360deg); }
+        }
+
+        /* Messages Django */
+        .message-bubble { position: fixed; top: 20px; right: 20px; padding: 15px; background: #333; color: #fff; border-radius: 8px; z-index: 3000; border-left: 4px solid var(--accent-gold); }
+
+        /* Mobile */
+        @media (max-width: 600px) {
+            .interface-container { transform: scale(0.7); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="loader-overlay" id="pageLoader">
+        <div class="hud-loader">
+            <div class="ring ring-4"></div>
+            <div class="ring ring-1"></div>
+            <div class="ring ring-2"></div>
+            <div class="ring ring-3"></div>
+            <div class="percentage" id="loading-text">0%</div>
+        </div>
+    </div>
+
+    <div class="interface-container">
+        <div class="segmented-ring" id="ringSegments"></div>
+
+        <div class="central-content">
+            <img src="{% static 'images/logo-iut.png' %}" alt="Logo" class="logo-img">
+            <h2>Vérification</h2>
+            <p>Code envoyé à votre email.</p>
+
+            <form method="post" action="{% url 'verification' token=etu.token %}" id="verifyForm">
+                {% csrf_token %}
+                <div class="input-group">
+                    <input type="text" name="code" placeholder="______" maxlength="6" required autocomplete="off">
+                </div>
+                <button type="submit" class="btn-submit">Connexion</button>
+            </form>
+
+            {% if temps_restant > 0 %}
+                <div id="timer">Renvoyer dans <span id="countdown">{{ temps_restant }}</span>s</div>
+            {% else %}
+                <form method="post" action="{% url 'renvoyer_code' token=etu.token %}" style="margin-top:10px;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-link">Renvoyer le code</button>
+                </form>
+            {% endif %}
+
+            <div class="secondary-actions">
+                <form method="post" action="{% url 'annuler_inscription' token=etu.token %}" onsubmit="return confirm('Annuler ?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-link text-danger">Annuler</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message-bubble">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <script>
+        // --- 1. GÉNÉRATION DU CERCLE SEGMENTÉ (Comme sur l'image) ---
+        const ringContainer = document.getElementById('ringSegments');
+        const totalSegments = 60; // Nombre de traits
+
+        for (let i = 0; i < totalSegments; i++) {
+            const segment = document.createElement('div');
+            segment.classList.add('segment');
+            
+            // Calcul de la rotation pour chaque segment
+            // On déplace l'origine de transformation pour créer le cercle
+            const rotation = (i / totalSegments) * 360;
+            
+            // L'astuce : translateY éloigne le trait du centre
+            segment.style.transform = `rotate(${rotation}deg) translateY(-240px)`;
+            
+            ringContainer.appendChild(segment);
+        }
+
+        // --- 2. LOADER LOGIC ---
+        const loader = document.getElementById('pageLoader');
+        const textElement = document.getElementById('loading-text');
+        
+        function startLoaderAnimation(duration = 1000) {
+            let load = 0;
+            loader.classList.remove('loader-hidden');
+            let interval = setInterval(() => {
+                load++;
+                textElement.innerText = `${load}%`;
+                if (load > 99) {
+                    clearInterval(interval);
+                    loader.classList.add('loader-hidden');
+                }
+            }, duration / 100);
+        }
+
+        window.addEventListener('load', () => startLoaderAnimation(1000));
+
+        // Submit loader trigger
+        document.getElementById('verifyForm').addEventListener('submit', () => {
+            loader.classList.remove('loader-hidden');
+        });
+
+        // --- 3. TIMER COMPTE A REBOURS ---
+        let countdown = parseInt(document.getElementById('countdown')?.textContent || 0);
+        if (countdown > 0) {
+            const timerInterval = setInterval(() => {
+                countdown--;
+                const el = document.getElementById('countdown');
+                if(el) el.textContent = countdown;
+                if (countdown <= 0) {
+                    clearInterval(timerInterval);
+                    location.reload();
+                }
+            }, 1000);
+        }
+
+        // --- 4. ANIMATION MESSAGES ---
+        setTimeout(() => {
+            document.querySelectorAll('.message-bubble').forEach(el => el.remove());
+        }, 4000);
+    </script>
+</body>
+</html>

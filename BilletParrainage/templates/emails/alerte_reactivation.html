@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alerte – Tentatives suspectes de réactivation</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+            padding: 20px;
+        }
+        .email-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .header {
+            background-color: #1a73e8;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        .header img {
+            width: 70px;
+            margin-bottom: 10px;
+        }
+        .content {
+            padding: 25px;
+            line-height: 1.6;
+        }
+        .content strong {
+            color: #1a73e8;
+        }
+        .alert {
+            background-color: #fdecea;
+            border: 1px solid #f5c2c0;
+            padding: 15px;
+            border-radius: 6px;
+            color: #b91c1c;
+            margin-top: 15px;
+        }
+        .footer {
+            text-align: center;
+            font-size: 13px;
+            color: #888;
+            padding: 15px;
+            border-top: 1px solid #eee;
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <div class="header">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/9/9d/Universit%C3%A9_de_Ngaound%C3%A9r%C3%A9.png" alt="IUT Ngaoundéré Logo">
+            <h2>Université de Ngaoundéré</h2>
+            <h4>IUT — Système de Billet de Parrainage</h4>
+        </div>
+
+        <div class="content">
+            <h3>🚨 Alerte de sécurité — Tentatives suspectes détectées</h3>
+            <p>Bonjour <strong>Administrateur</strong>,</p>
+            <p>
+                Le système a détecté plusieurs tentatives échouées de <strong>réactivation de compte</strong>.
+            </p>
+
+            <div class="alert">
+                <p><strong>Étudiant :</strong> {{ etudiant.nom }} {{ etudiant.prenom }}</p>
+                <p><strong>Email :</strong> {{ etudiant.email }}</p>
+                <p><strong>Adresse IP :</strong> {{ ip }}</p>
+                <p><strong>Appareil :</strong> {{ user_agent }}</p>
+            </div>
+
+            <p style="text-align:center; margin-top: 20px;">
+    <a href="https://iut-ndere-admin.cm/admin/Parrainage/etudiantparrainage/"
+       style="background-color:#1a73e8; color:white; padding:10px 18px; text-decoration:none; border-radius:5px;">
+       Ouvrir le compte dans l’Admin
+    </a>
+</p>
+
+            <p>
+                Pour des raisons de sécurité, le compte de cet utilisateur est resté <strong>verrouillé</strong>.
+                Le système recommande une vérification manuelle dans le panneau d’administration.
+            </p>
+
+            <p>Merci de votre vigilance,</p>
+            <p>
+                <em>— Système BilletParrainage (IUT Ngaoundéré)</em>
+            </p>
+        </div>
+
+        <div class="footer">
+            © {{ now|default:"2025" }} IUT de Ngaoundéré • Tous droits réservés.
+        </div>
+    </div>
+</body>
+</html>

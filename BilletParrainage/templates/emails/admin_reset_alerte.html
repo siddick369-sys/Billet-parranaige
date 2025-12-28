@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>🚨 Tentatives de réinitialisation échouées — Alerte de sécurité</title>
+</head>
+<body style="font-family: 'Poppins', Arial, sans-serif; background-color: #f4f4f4; margin: 0; padding: 30px;">
+  <div style="max-width: 600px; margin: auto; background-color: #fff; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+    <div style="background-color: #c0392b; padding: 20px; color: white; text-align: center;">
+      <h2>🚨 Alerte Sécurité — Réinitialisation échouée</h2>
+    </div>
+
+    <div style="padding: 25px; color: #2d3436;">
+      <p><strong>Compte concerné :</strong> {{ etudiant.nom }} {{ etudiant.prenom }}</p>
+      <p><strong>Email :</strong> {{ etudiant.email }}</p>
+      <p><strong>Matricule :</strong> {{ etudiant.matricule }}</p>
+      <p><strong>Adresse IP :</strong> {{ ip }}</p>
+      <p><strong>Appareil :</strong> {{ user_agent }}</p>
+      <p><strong>Date :</strong> {{ date }}</p>
+
+      <hr style="margin: 25px 0; border: none; height: 1px; background-color: #eee;">
+
+      <p style="color: #e74c3c;"><strong>Ce compte a été bloqué temporairement après 5 tentatives infructueuses de réinitialisation du mot de passe.</strong></p>
+
+      <p>Vérifiez qu’il ne s’agit pas d’une tentative de piratage.</p>
+
+      <p style="font-size: 14px; color: #636e72; margin-top: 30px;">Université de Ngaoundéré — IUT<br>Service Informatique du Parrainage</p>
+    </div>
+  </div>
+</body>
+</html>

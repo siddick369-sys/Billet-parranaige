@@ -1,0 +1,503 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription - Billet de Parrainage IUT</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+
+    <style>
+        :root {
+            /* --- NOUVELLE PALETTE DE COULEURS --- */
+            --bg-page: #C8BFA8; /* Beige foncé / Sable */
+            --card-bg: #021526; /* Bleu Nuit très profond */
+            --gold-primary: #D4AF37; /* Or Métallique */
+            --gold-glow: rgba(212, 175, 55, 0.4); /* Lueur dorée */
+            --text-white: #EAEAEA;
+            --text-muted: #8FA3BF; /* Bleu gris pour les labels */
+            --input-bg: rgba(255, 255, 255, 0.05); /* Fond input transparent */
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-page);
+            margin: 0;
+            padding: 40px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center; /* Centré verticalement */
+            min-height: 100vh;
+            box-sizing: border-box;
+            /* Légère texture granuleuse pour le fond beige (optionnel) */
+            background-image: radial-gradient(#b0a58e 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* --- LA CARTE PRINCIPALE --- */
+        .main-card {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 1100px;
+            min-height: 650px;
+            border-radius: 20px;
+            /* Ombre portée + Bordure fine dorée */
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 2px var(--gold-primary); 
+            display: flex;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- SIDEBAR LOGO (Gauche) --- */
+        .iut-sidebar {
+            width: 180px;
+            background: linear-gradient(180deg, #010b14, #032b4d);
+            border-right: 1px solid rgba(212, 175, 55, 0.2);
+            color: var(--gold-primary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 10px;
+            text-align: center;
+            z-index: 2;
+        }
+
+        .sidebar-logo {
+            width: 70px;
+            height: 70px;
+            object-fit: contain;
+            background: rgba(255,255,255,0.9);
+            border-radius: 50%;
+            padding: 5px;
+            margin-bottom: 15px;
+            border: 2px solid var(--gold-primary);
+            box-shadow: 0 0 15px var(--gold-glow);
+        }
+
+        .iut-sidebar h2 {
+            font-size: 0.9rem;
+            margin: 0;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .iut-sidebar p {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        /* --- SECTION FORMULAIRE (Milieu) --- */
+        .left-section {
+            flex: 1; /* Prend l'espace restant */
+            padding: 40px 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: var(--card-bg);
+            position: relative;
+        }
+
+        /* Titres */
+        .left-section h2 {
+            font-size: 2.2rem;
+            color: var(--gold-primary);
+            margin-bottom: 5px;
+            font-weight: 700;
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 35px;
+            letter-spacing: 0.5px;
+        }
+
+        /* Grille Inputs */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        /* Styles Inputs (Look "Cyber/Luxe") */
+        label {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--gold-primary);
+            margin-bottom: 5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            background: var(--input-bg);
+            border: 1px solid rgba(212, 175, 55, 0.3); /* Bordure dorée subtile */
+            border-radius: 8px;
+            outline: none;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            color: var(--text-white);
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        input:focus {
+            border-color: var(--gold-primary);
+            background: rgba(212, 175, 55, 0.05); /* Légère teinte or */
+            box-shadow: 0 0 10px var(--gold-glow);
+        }
+
+        input::placeholder {
+            color: rgba(143, 163, 191, 0.4);
+        }
+
+        /* Bouton Valider */
+        .btn-submit {
+            background: linear-gradient(45deg, #b8860b, var(--gold-primary));
+            color: #000; /* Texte noir pour contraste sur l'or */
+            border: none;
+            padding: 15px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 25px;
+            width: 100%; /* Pleine largeur c'est plus moderne */
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 5px 20px rgba(212, 175, 55, 0.3);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.5);
+        }
+
+        /* Captcha zone */
+        #captcha-zone {
+            margin-top: 10px;
+            padding: 10px;
+            border: 1px dashed var(--text-muted);
+            border-radius: 8px;
+            background: rgba(0,0,0,0.2);
+        }
+
+        #captcha-question {
+            color: var(--text-white) !important;
+        }
+
+        /* --- SECTION SLIDER (Droite) --- */
+        .right-section {
+            width: 35%;
+            background: #001220; /* Un peu plus clair que la carte */
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-left: 1px solid rgba(212, 175, 55, 0.1);
+        }
+
+        /* Slider Customisation */
+        .swiper {
+            width: 85%;
+            height: 80%;
+            border-radius: 15px;
+            border: 1px solid var(--gold-primary);
+        }
+        
+        .slide-content {
+            background: rgba(2, 21, 38, 0.9); /* Fond sombre transparent */
+            border-top: 2px solid var(--gold-primary);
+            backdrop-filter: blur(10px);
+            color: var(--text-white);
+        }
+        
+        .slide-content h3 { color: var(--gold-primary); }
+        .slide-content p { color: #ccc; }
+
+        /* Pagingation dots en or */
+        .swiper-pagination-bullet { background: #555; opacity: 1; }
+        .swiper-pagination-bullet-active { background: var(--gold-primary); }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 900px) {
+            .main-card { flex-direction: column; height: auto; margin: 20px; width: 90%; }
+            .iut-sidebar { width: 100%; flex-direction: row; height: auto; padding: 10px; border-right: none; border-bottom: 1px solid var(--gold-primary); }
+            .sidebar-logo { width: 50px; height: 50px; margin: 0 15px 0 0; }
+            .right-section { display: none; } /* On cache le slider sur mobile */
+            .left-section { padding: 30px 20px; }
+            .form-grid { grid-template-columns: 1fr; }
+        }
+
+        /* --- LOADER STYLES (Ton Code Précédent) --- */
+        .loader-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: var(--bg-page); z-index: 9999; display: flex; justify-content: center; align-items: center; transition: opacity 0.5s ease, visibility 0.5s; }
+        .loader-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        .hud-loader { position: relative; width: 250px; height: 250px; display: flex; justify-content: center; align-items: center; }
+        .ring { position: absolute; border-radius: 50%; border: 2px solid transparent; }
+        .ring-1 { width: 100%; height: 100%; border-top: 2px solid var(--gold-primary); border-bottom: 2px solid var(--gold-primary); animation: spin 3s linear infinite; }
+        .ring-2 { width: 80%; height: 80%; border: 1px dashed var(--card-bg); opacity: 0.7; animation: spin 8s linear infinite reverse; } /* Modifié pour contraste */
+        .ring-3 { width: 65%; height: 65%; border-left: 4px solid var(--gold-primary); border-right: 4px solid #000; animation: spin 2s ease-in-out infinite; }
+        .ring-4 { width: 115%; height: 115%; border: 1px solid rgba(212, 175, 55, 0.2); }
+        .percentage { color: var(--card-bg); font-size: 2rem; font-weight: bold; font-family: 'Courier New', monospace; } /* Texte pourcentage couleur foncée */
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Messages Django */
+        .message-bubble { position: fixed; top: 20px; right: 20px; padding: 15px; background: #333; color: #fff; border-radius: 8px; z-index: 3000; box-shadow: 0 5px 15px rgba(0,0,0,0.2); animation: slideIn 0.5s forwards; border-left: 4px solid var(--gold-primary); }
+        @keyframes slideIn { from { transform: translateY(-100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div class="loader-overlay" id="pageLoader">
+        <div class="hud-loader">
+            <div class="ring ring-4"></div>
+            <div class="ring ring-1"></div>
+            <div class="ring ring-2" style="border-color: #333;"></div> 
+            <div class="ring ring-3"></div>
+            <div class="percentage" id="loading-text">0%</div>
+        </div>
+    </div>
+
+    <div class="main-card">
+        
+        <div class="iut-sidebar">
+            <img src="{% static 'images/logo-iut.png' %}" alt="Logo IUT" class="sidebar-logo">
+            <div>
+                <h2>IUT de Ngaoundéré</h2>
+                <p>Institut Universitaire de Technologie</p>
+            </div>
+        </div>
+        
+        <div class="left-section">
+            <h2>Inscription</h2>
+            <p class="subtitle">Billet de Parrainage • Étape 1/2</p>
+
+            <form method="post" id="inscription-form">
+                {% csrf_token %}
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Nom</label>
+                        <input type="text" name="nom" placeholder="VOTRE NOM" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Prénom</label>
+                        <input type="text" name="prenom" placeholder="Votre prénom" required>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Matricule</label>
+                        <input type="text" name="matricule" placeholder="Ex: 21A123" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Filière</label>
+                        <input type="text" name="mention" placeholder="Ex: GINF" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Parcours</label>
+                    <input type="text" name="parcours" placeholder="Ex: Licence / DUT" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Email institutionnel</label>
+                    <input type="email" name="email" placeholder="nom@univ-ndere.cm" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Téléphone</label>
+                    <input type="tel" name="telephone" placeholder="6xxxxxxxx" pattern="[0-9]{9}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Mot de passe (Gestion Billet)</label>
+                    <input type="password" name="mot_de_passe" placeholder="********" required>
+                </div>
+
+                <input type="text" name="website" id="website" style="display:none;">
+                <input type="hidden" name="start_time" id="start_time">
+
+                <div class="form-group" id="captcha-zone">
+                    <label id="captcha-question" style="margin-bottom:5px;"></label>
+                    <input type="text" id="captcha_answer" name="captcha_answer" placeholder="Votre réponse..." required>
+                </div>
+
+                <button type="submit" class="btn-submit">Valider l'inscription</button>
+            </form>
+        </div>
+
+        <div class="right-section">
+            <div class="swiper mySwiper">
+                <div class="swiper-wrapper">
+                    <div class="swiper-slide" style="background-image: url('https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=600&q=80'); background-size: cover;">
+                        <div class="slide-content">
+                            <h3>Vie Associative</h3>
+                            <p>Rejoignez la grande famille de l'IUT.</p>
+                        </div>
+                    </div>
+                    <div class="swiper-slide" style="background-image: url('https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=600&q=80'); background-size: cover;">
+                        <div class="slide-content">
+                            <h3>Parrainage</h3>
+                            <p>Trouvez votre parrain académique.</p>
+                        </div>
+                    </div>
+                    <div class="swiper-slide" style="background-image: url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=600&q=80'); background-size: cover;">
+                        <div class="slide-content">
+                            <h3>Excellence</h3>
+                            <p>Une formation de qualité supérieure.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-pagination"></div>
+            </div>
+        </div>
+
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message-bubble {% if message.tags %}message-{{ message.tags }}{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script>
+        // --- 1. Swiper Slider ---
+        const swiper = new Swiper(".mySwiper", {
+            effect: "cube",
+            grabCursor: true,
+            loop: true,
+            speed: 1000,
+            cubeEffect: { shadow: true, slideShadows: true, shadowOffset: 20, shadowScale: 0.94 },
+            autoplay: { delay: 3000, disableOnInteraction: false },
+            pagination: { el: ".swiper-pagination", clickable: true },
+        });
+
+        // --- 2. Loader Logic ---
+        const loader = document.getElementById('pageLoader');
+        const textElement = document.getElementById('loading-text');
+        let loadInterval;
+
+        function startLoaderAnimation(duration = 1000, callback) {
+            let load = 0;
+            clearInterval(loadInterval);
+            loader.classList.remove('loader-hidden');
+            
+            loadInterval = setInterval(() => {
+                load++;
+                textElement.innerText = `${load}%`;
+                if (load > 99) {
+                    clearInterval(loadInterval);
+                    if (callback) callback();
+                }
+            }, duration / 100);
+        }
+
+        window.addEventListener('load', () => {
+            // Premier chargement
+            startLoaderAnimation(1500, () => {
+                loader.classList.add('loader-hidden');
+            });
+        });
+
+        // Liens internes
+        document.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                const targetUrl = this.getAttribute('href');
+                const targetBlank = this.getAttribute('target') === '_blank';
+                const isAnchor = targetUrl && targetUrl.startsWith('#');
+
+                if (targetUrl && !targetBlank && !isAnchor) {
+                    e.preventDefault();
+                    startLoaderAnimation(800, () => {
+                        window.location.href = targetUrl;
+                    });
+                }
+            });
+        });
+
+        // Validation Formulaire
+        const form = document.getElementById("inscription-form");
+        form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            let valid = true;
+            const champs = form.querySelectorAll("input[required]");
+            
+            // Reset styles
+            champs.forEach(champ => champ.style.borderColor = "rgba(212, 175, 55, 0.3)");
+
+            champs.forEach(champ => {
+                if (champ.value.trim() === "") {
+                    valid = false;
+                    champ.style.borderColor = "#ff4d4d"; // Rouge alerte
+                }
+            });
+
+            if (!valid) {
+                afficherMessage("⚠️ Veuillez remplir tous les champs.", "message-error");
+                return;
+            }
+
+            // Si valide, on lance le loader puis on soumet
+            startLoaderAnimation(2000, () => {
+                form.submit();
+            });
+        });
+
+        // --- 3. Utilitaires (Captcha & Messages) ---
+        function afficherMessage(texte, classe) {
+            const msg = document.createElement("div");
+            msg.className = `message-bubble ${classe}`;
+            msg.innerHTML = texte;
+            document.body.appendChild(msg);
+            setTimeout(() => {
+                msg.style.opacity = "0"; 
+                setTimeout(() => msg.remove(), 500);
+            }, 4000);
+        }
+
+        // Auto-hide messages Django existants
+        document.addEventListener("DOMContentLoaded", () => {
+            document.querySelectorAll(".message-bubble").forEach(msg => {
+                setTimeout(() => {
+                    msg.style.opacity = "0";
+                    setTimeout(() => msg.remove(), 500);
+                }, 4000);
+            });
+
+            // Captcha Maths
+            document.getElementById("start_time").value = Date.now();
+            const n1 = Math.floor(Math.random() * 9) + 1;
+            const n2 = Math.floor(Math.random() * 9) + 1;
+            const answer = n1 + n2;
+            document.getElementById("captcha-question").textContent = `Combien font ${n1} + ${n2} ?`;
+
+            const hidden = document.createElement("input");
+            hidden.type = "hidden";
+            hidden.name = "captcha_correct";
+            hidden.value = answer;
+            document.getElementById("captcha-zone").appendChild(hidden);
+        });
+    </script>
+</body>
+</html>

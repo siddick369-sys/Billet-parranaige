@@ -1,0 +1,8 @@
+# === Serveur Django via Gunicorn ===
+web: gunicorn BilletParrainage.wsgi --log-file -
+
+# === Worker Celery pour les tâches asynchrones ===
+worker: celery -A BilletParrainage worker --loglevel=info --pool=solo
+
+# === (Optionnel) Beat scheduler Celery pour les tâches périodiques ===
+beat: celery -A BilletParrainage beat --loglevel=info
