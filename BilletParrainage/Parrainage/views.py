@@ -75,11 +75,6 @@ def inscription_view(request):
             messages.error(request, "🚫 Vous avez déjà créé le nombre maximal de comptes autorisés (3).")
             return render(request, 'inscriptions.html', {'data': data})
         
-        compte_ip = EtudiantParrainage.objects.filter(adresse_ip=ip).count()
-        if compte_ip >= 3:
-            messages.error(request, "🚫 Trop d'inscriptions depuis ce même appareil. Veuillez utiliser un autre appareil.")
-            return render(request, 'inscriptions.html', {'data': data})
-
         # 🔹 Anti-bot honeypot
         if request.POST.get('website'):
             messages.error(request, "🚫 Détection d’un bot automatisé.")
