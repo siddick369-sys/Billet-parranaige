@@ -19,6 +19,10 @@ def envoyer_code_verification(etudiant):
         })
         plain_message = strip_tags(html_message)
         # 📨 3️⃣ — Envoie le mail
+        print(f"host: {settings.EMAIL_HOST}")
+        print(f"host: {settings.EMAIL_PORT}")
+        print(f"host: {settings.EMAIL_USE_TLS}")
+        print(f"host: {settings.EMAIL_HOST_USER}")
         send_mail(
             subject=sujet,
             message=plain_message,     # version texte
