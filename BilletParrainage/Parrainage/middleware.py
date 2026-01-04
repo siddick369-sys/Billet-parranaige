@@ -122,3 +122,43 @@ class NoCacheMiddleware:
             response['Pragma'] = 'no-cache'
             response['Expires'] = '0'
         return response
+    
+    
+    
+from django.shortcuts import redirect
+from django.urls import reverse
+
+class RedirectNewUserToHomeMiddleware:
+    """
+    Redirige les nouveaux visiteurs (sans session ni cookie)
+    vers la page d'accueil avant toute autre page.
+    """
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        path = request.path
+
+        # Chemins à ignorer pour éviter les boucles
+        exempt_paths = [
+            reverse('home'),
+            reverse('inscription'),
+            reverse('verification', kwargs={'token': 'dummy'}).replace('dummy/', ''),
+            '/admin/',
+            '/static/',
+            '/media/',
+        ]
+
+        # Vérifie si le chemin est exclu
+        if any(path.startswith(p) for p in exempt_paths):
+            return self.get_response(request)
+
+        # Vérifie si l’utilisateur a un token (session ou cookie)
+        token = request.session.get('etudiant_token') or request.COOKIES.get('etudiant_token')
+
+        # ✅ Si aucun token → redirige vers la page d'accueil
+        if not token:
+            return redirect('home')
+
+        # Sinon on continue normalement
+        return self.get_response(request)

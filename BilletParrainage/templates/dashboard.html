@@ -270,6 +270,25 @@
 
         /* Messages */
         .message-bubble { position: fixed; top: 20px; right: 20px; padding: 15px; background: var(--card-bg); color: #fff; border: 1px solid var(--gold); border-radius: 8px; z-index: 3000; }
+        .nav-return {
+      position: fixed; top: 30px; left: 30px; z-index: 1000;
+    }
+    .btn-return {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 25px;
+      background: var(--primary); color: white;
+      text-decoration: none; border-radius: 50px;
+      font-family: 'Rajdhani'; font-weight: 700; letter-spacing: 1px;
+      box-shadow: 0 5px 15px rgba(0, 51, 102, 0.3);
+      transition: 0.3s;
+      border: 1px solid transparent;
+    }
+    .btn-return:hover {
+      background: white; color: var(--primary);
+      border-color: var(--gold);
+      transform: translateY(-3px);
+    }
+
     </style>
 </head>
 <body>
@@ -283,6 +302,13 @@
             <div class="percentage" id="loading-text">0%</div>
         </div>
     </div>
+    
+  <div class="nav-return">
+    <a href="{% url 'accueil' %}" class="btn-return">
+      <i class="fas fa-arrow-left"></i> Retour Accueil
+    </a>
+  </div>
+
 
     <div class="neon-card">
         <div class="qr-wrapper">

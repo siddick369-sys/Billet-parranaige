@@ -18,9 +18,13 @@ from django.contrib import admin
 from django.urls import path,include
 from django.contrib.staticfiles.urls import staticfiles_urlpatterns
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path('k9f3x-4pQ_-django-secure-admin-92-admin/', admin.site.urls),
+    path('admin/', include("admin_honeypot.urls"),namespace="admin_honeypot"),
     
     path('', include('Parrainage.urls')),
+    path("authentification-k9f3x/", include("django.contrib.auth.urls"))
 ]
 
 urlpatterns += staticfiles_urlpatterns()
+
+

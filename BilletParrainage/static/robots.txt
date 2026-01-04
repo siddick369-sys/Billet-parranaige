@@ -1,0 +1,19 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /static/
+Disallow: /media/
+Disallow: /dashboard/
+Disallow: /profil/
+Allow: /
+
+Sitemap: https://billet-parranaige-iut.onrender.com/sitemap.xml
+
+# 👇 Bonus SEO
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+# Indique que le site est en HTTPS
+Host: https://billet-parranaige-iut.onrender.com

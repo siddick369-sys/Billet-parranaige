@@ -47,6 +47,7 @@ INSTALLED_APPS = [
 ]
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -55,12 +56,51 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'Parrainage.middleware.VerificationInscriptionMiddleware',
+    'Parrainage.middleware.RedirectNewUserToHomeMiddleware',
     'Parrainage.middleware.AutoRedirectEtudiantMiddleware',
     'Parrainage.middleware.NoCacheMiddleware',
 ]
+STORAGES = {
+    "staticfiles":{
+        "BACKEND":"whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 ROOT_URLCONF = 'BilletParrainage.urls'
 SESSION_COOKIE_AGE = 60*60*24*30
 SESSION_EXPIRE_AT_BROWSER_CLOSE = False
+JAZZMIN_SETTINGS = {
+    "site_title": "IUT Parrainage — Admin",
+    "site_header": "🎓 Billet de Parrainage",
+    "site_brand": "BilletParrainage",
+    "welcome_sign": "Bienvenue sur le panneau de gestion du parrainage IUT",
+    "copyright": "Université de Ngaoundéré — IUT",
+    "show_ui_builder": False,
+    
+    # --- COULEURS ---
+    "theme": "cyborg",  # base dark
+    "custom_css": "css/admin_custom.css",
+    "custom_js": "js/admin_custom.js",
+
+    # --- LOGO ---
+    "site_logo": "images/logo_parrainage.png",  # ajoute ce fichier dans static/images/
+
+    # --- ICONES (optionnel) ---
+    "icons": {
+        "auth.user": "fas fa-user-shield",
+        "auth.Group": "fas fa-users-cog",
+        "Parrainage.EtudiantParrainage": "fas fa-id-card",
+    },
+
+    # --- MENU LATÉRAL ---
+    "topmenu_links": [
+        {"name": "Accueil", "url": "admin:index", "permissions": ["auth.view_user"]},
+        {"model": "Parrainage.EtudiantParrainage"},
+        {"name": "Support", "url": "mailto:support@iut-ndere.cm", "new_window": True},
+    ],
+
+    # --- THÈME ---
+    "navigation_expanded": True,
+}
 # Celery config
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
@@ -160,7 +200,7 @@ MEDIA_ROOT = BASE_DIR / 'media'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 from .info import *
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_USE_TLS = True
+
 handler404 = 'Parrainage.views.test_404'
 handler500 = 'Parrainage.views.test_500'
 handler403 = 'Parrainage.views.test_403'
@@ -275,8 +315,8 @@ logger.info("🔐 Test de sécurité — inscription exécutée avec succès.")
 # STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 # STATIC_URL = '/static/'
 # # Sécurité
-# SECURE_BROWSER_XSS_FILTER = True
-# SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_BROWSER_XSS_FILTER = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
 # SESSION_COOKIE_SECURE = True
 # CSRF_COOKIE_SECURE = True
 CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL", "redis://localhost:6379/0")
@@ -309,9 +349,24 @@ SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 SECURE_BROWSER_XSS_FILTER = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
-SECURE_HSTS_SECONDS = 31536000 if not DEBUG else 0
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
-SECURE_HSTS_PRELOAD = True
+
+DEBUG = False
+
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SECURE_SSL_REDIRECT = True
+
+CSRF_COOKIE_SECURE = True
+CSRF_COOKIE_HTTPONLY = True  # seulement si tu n’en as pas besoin en JS
+
+SESSION_COOKIE_SECURE = True
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+
+SECURE_HSTS_SECONDS = 3600
+SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+SECURE_HSTS_PRELOAD = False
+
 
 
 import dj_database_url
@@ -332,18 +387,17 @@ DATABASES = {
 }
 
 
-EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-EMAIL_HOST = os.getenv("EMAIL_HOST", "smtp.gmail.com")
-EMAIL_PORT = int(os.getenv("EMAIL_PORT", 587))
-EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True") == "True"
-EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER")
-EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")
-DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", EMAIL_HOST_USER)
-ADMIN_ALERT_EMAIL = os.getenv("ADMIN_ALERT_EMAIL")
-ADMIN_ALERT_EMAIL = os.getenv("ADMIN_ALERT_EMAIL")
-VIGILE_SECRET_CODE= os.getenv("VIGILE_SECRET_CODE")
-SCAN_SECURITY_KEY= os.getenv("SCAN_SECURITY_KEY")
+EMAIL_HOST = EMAIL_HOST
+EMAIL_PORT = EMAIL_PORT
+EMAIL_USE_TLS = EMAIL_USE_TLS
+EMAIL_HOST_USER = EMAIL_HOST_USER
+EMAIL_HOST_PASSWORD = EMAIL_HOST_PASSWORD
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+ADMIN_ALERT_EMAIL = ADMIN_ALERT_EMAIL
+VIGILE_SECRET_CODE= VIGILE_SECRET_CODE
+SCAN_SECURITY_KEY= SCAN_SECURITY_KEY
 
 
 ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
 
+SECURE_HSTS_PRELOAD = True
