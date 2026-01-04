@@ -173,7 +173,7 @@ class EtudiantParrainage(models.Model):
             'code': self.code_reactivation,
             'ip': ip,
             'user_agent': user_agent,
-            'lien_reactivation': f"https://billet-parrainage-iut.onrender.com/reactiver/{self.token}/"
+            'lien_reactivation': f"https://billet-parranaige-iut-1.onrender.com/reactiver/{self.token}/"
         }
 
             # ✅ Génère le contenu HTML à partir du template
