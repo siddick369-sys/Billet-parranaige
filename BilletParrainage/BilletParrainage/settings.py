@@ -28,7 +28,7 @@ TEMPLATES_DIR = os.path.join (BASE_DIR, 'templates')
 
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 
 
 # Application definition
