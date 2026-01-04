@@ -13,18 +13,19 @@ from datetime import timedelta
 import os
 from pathlib import Path
 import os
-import socket  # <--- Ajoutez cet import
+import socket
 
-# --- AJOUTEZ CE BLOC AU DÉBUT DU FICHIER ---
-# Ce code force Django à utiliser IPv4 pour éviter l'erreur "Network unreachable"
-# causée par des problèmes de routage IPv6 sur Render avec Gmail.
-def force_ipv4_socket(host, port, family=socket.AF_INET, type=socket.SOCK_STREAM, proto=0, flags=0):
-    return socket.getaddrinfo(host, port, socket.AF_INET, type, proto, flags)
+# 1. On sauvegarde la VRAIE fonction d'origine dans une variable
+original_getaddrinfo = socket.getaddrinfo
 
-# On remplace la fonction standard par la nôtre qui force l'IPv4
+# 2. On définit notre fonction qui force l'IPv4
+def force_ipv4_socket(host, port, family=0, type=0, proto=0, flags=0):
+    # On force la famille à AF_INET (IPv4)
+    # Et on appelle la variable "original_getaddrinfo", pas "socket.getaddrinfo" !
+    return original_getaddrinfo(host, port, socket.AF_INET, type, proto, flags)
+
+# 3. On remplace la fonction du système par la nôtre
 socket.getaddrinfo = force_ipv4_socket
-# -------------------------------------------
-
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
