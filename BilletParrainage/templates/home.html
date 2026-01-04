@@ -637,7 +637,7 @@
   /* 7. HERO SECTION MOBILE */
   .intro-section {
     background: linear-gradient(rgba(0, 51, 102, 0.85), rgba(0, 51, 102, 0.7)), 
-                url('https://images.unsplash.com/photo-1523580494863-6f3031224c94?q=80&w=1000');
+                url('{% static "images/parrain.jpeg" %}');
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
@@ -973,7 +973,8 @@
       
       <div class="flip-container">
         <div class="flipper" id="flipper">
-          <img src="https://images.unsplash.com/photo-1523580494863-6f3031224c94?q=80&w=1000&auto=format&fit=crop" class="flip-img" alt="Intro 1">
+          <img src="{% static 'Image/parrain.jpeg'%}" class="flip-img" alt="Intro 1">
+          <img src="{% static 'Image/bg.jpeg'%}" class="flip-img" alt="Intro 1">
         </div>
       </div>
     </div>
