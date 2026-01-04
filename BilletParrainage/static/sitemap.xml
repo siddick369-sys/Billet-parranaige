@@ -3,7 +3,7 @@
 
   <!-- Page d'accueil -->
   <url>
-    <loc>https://billet-parranaige-iut.onrender.com/</loc>
+    <loc>https://billet-parrainage-iut.onrender.com/</loc>
     <lastmod>2025-12-15</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
@@ -11,25 +11,25 @@
 
   <!-- Pages principales -->
   <url>
-    <loc>https://billet-parranaige-iut.onrender.com/inscription/</loc>
+    <loc>https://billet-parrainage-iut.onrender.com/inscription/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://billet-parranaige-iut.onrender.com/#contact/</loc>
+    <loc>https://billet-parrainage-iut.onrender.com/#contact/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
 
   <url>
-    <loc>https://billet-parranaige-iut.onrender.com/mention</loc>
+    <loc>https://billet-parrainage-iut.onrender.com/mention</loc>
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
   </url>
 
   <url>
-    <loc>https://billet-parranaige-iut.onrender.com/mention/</loc>
+    <loc>https://billet-parrainage-iut.onrender.com/mention/</loc>
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
   </url>

@@ -6,7 +6,7 @@ Disallow: /dashboard/
 Disallow: /profil/
 Allow: /
 
-Sitemap: https://billet-parranaige-iut.onrender.com/sitemap.xml
+Sitemap: https://billet-parrainage-iut.onrender.com/sitemap.xml
 
 # 👇 Bonus SEO
 User-agent: Googlebot
@@ -16,4 +16,4 @@ User-agent: Bingbot
 Allow: /
 
 # Indique que le site est en HTTPS
-Host: https://billet-parranaige-iut.onrender.com
+Host: https://billet-parrainage-iut.onrender.com
