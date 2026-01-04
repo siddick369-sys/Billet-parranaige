@@ -141,7 +141,7 @@ class RedirectNewUserToHomeMiddleware:
 
         # Chemins à ignorer pour éviter les boucles
         exempt_paths = [
-            reverse('home'),
+            reverse('accueil'),
             reverse('inscription'),
             reverse('verification', kwargs={'token': 'dummy'}).replace('dummy/', ''),
             '/admin/',
@@ -152,13 +152,16 @@ class RedirectNewUserToHomeMiddleware:
         # Vérifie si le chemin est exclu
         if any(path.startswith(p) for p in exempt_paths):
             return self.get_response(request)
+        
 
         # Vérifie si l’utilisateur a un token (session ou cookie)
         token = request.session.get('etudiant_token') or request.COOKIES.get('etudiant_token')
+        if path == reverse('accueil'):
+            return self.get_response(request)
 
         # ✅ Si aucun token → redirige vers la page d'accueil
         if not token:
-            return redirect('home')
+            return redirect('accueil')
 
         # Sinon on continue normalement
         return self.get_response(request)
