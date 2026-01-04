@@ -351,7 +351,6 @@ SECURE_BROWSER_XSS_FILTER = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 
-DEBUG = False
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 SECURE_SSL_REDIRECT = True
@@ -377,7 +376,7 @@ load_dotenv()
 
 from decouple import config
 SECRET_KEY = os.getenv('SECRET_KEY', 'dev-key')
-DEBUG = os.getenv('DEBUG', 'False') == 'True'
+
  # --- Base de données ---
 DATABASES = {
      'default': dj_database_url.config(default=os.getenv("DATABASE_URL"),
@@ -398,6 +397,6 @@ VIGILE_SECRET_CODE= VIGILE_SECRET_CODE
 SCAN_SECURITY_KEY= SCAN_SECURITY_KEY
 
 
-ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
+ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS")
 
 SECURE_HSTS_PRELOAD = True
