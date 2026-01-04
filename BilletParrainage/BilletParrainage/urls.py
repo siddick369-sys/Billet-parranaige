@@ -14,12 +14,12 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+
 from django.contrib import admin
 from django.urls import path,include
 from django.contrib.staticfiles.urls import staticfiles_urlpatterns
 urlpatterns = [
     path('k9f3x-4pQ_-django-secure-admin-92-admin/', admin.site.urls),
-    path('admin/', include("admin_honeypot.urls"),namespace="admin_honeypot"),
     
     path('', include('Parrainage.urls')),
     path("authentification-k9f3x/", include("django.contrib.auth.urls"))
