@@ -173,7 +173,7 @@ class EtudiantParrainage(models.Model):
             'code': self.code_reactivation,
             'ip': ip,
             'user_agent': user_agent,
-            'lien_reactivation': f"https://billet-parranaige-iut.onrender.com/reactiver/{self.token}/"
+            'lien_reactivation': f"https://billet-parranaige-iut1.onrender.com//reactiver/{self.token}/"
         }
 
             # ✅ Génère le contenu HTML à partir du template
@@ -224,7 +224,6 @@ class EtudiantParrainage(models.Model):
         self.code_verification = str(random.randint(100000, 999999))
         self.date_code_genere = timezone.now()
         self.dernier_envoi_code = timezone.now()
-        self.date_expiration_code = timezone.now() + timedelta(minutes=15)
 
     def code_est_valide(self):
         """Retourne True si le code est encore valide (10 minutes max)"""

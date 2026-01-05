@@ -15,7 +15,7 @@ def envoyer_code_verification(etudiant):
         html_message = render_to_string('email_template.html', {
             'prenom': etudiant.prenom,
             'code': etudiant.code_verification,
-            'verification_url': f"https://billet-parranaige-iut.onrender.com/verification/{etudiant.token}/",
+            'verification_url': f"https://billet-parranaige-iut1.onrender.com//verification/{etudiant.token}/",
             'current_year': timezone.now().year,
         })
         plain_message = strip_tags(html_message)
