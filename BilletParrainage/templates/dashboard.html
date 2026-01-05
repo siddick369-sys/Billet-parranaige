@@ -288,7 +288,131 @@
       border-color: var(--gold);
       transform: translateY(-3px);
     }
+/* --- Configuration des variables pour le style --- */
+:root {
+    /* Une couleur dorée/ambre pour le côté futuriste "chaud" qui va bien avec le beige */
+    --neon-warm: 255, 180, 50; 
+    --glass-bg: rgba(250, 245, 230, 0.3); /* Un blanc cassé très transparent */
+    --text-dark: #4a3f35; /* Un marron foncé plutôt que du noir pur, plus doux sur du beige */
+}
 
+/* --- Le conteneur principal de la carte --- */
+.futuristic-alert-card {
+    position: fixed;
+    top: 25px;
+    right: 25px;
+    z-index: 9999; /* Pour être sûr qu'elle est au-dessus de tout */
+    
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 12px 20px;
+    
+    /* --- L'Effet Glassmorphism Futuriste --- */
+    /* Fond semi-transparent teinté légèrement pour le beige */
+    background: var(--glass-bg);
+    /* Le flou d'arrière-plan (le secret du glassmorphism) */
+    backdrop-filter: blur(12px) saturate(150%);
+    -webkit-backdrop-filter: blur(12px) saturate(150%);
+    
+    /* Bordure fine et lumineuse */
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    
+    /* Ombres portées : une pour la profondeur, une pour la lueur chaude */
+    box-shadow: 
+        0 8px 32px 0 rgba(70, 60, 50, 0.15), /* Ombre douce marron */
+        0 0 15px rgba(var(--neon-warm), 0.4), /* Lueur externe chaude */
+        inset 0 0 20px rgba(255, 255, 255, 0.2); /* Lueur interne */
+
+    /* Police style "interface" */
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    color: var(--text-dark);
+    
+    /* Animation d'entrée et de pulsation */
+    animation: slideInRight 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards,
+               warmPulse 3s infinite ease-in-out 1s;
+    
+    overflow: hidden; /* Important pour la scanline */
+}
+
+/* --- L'icône --- */
+.alert-icon-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(var(--neon-warm), 0.15);
+    padding: 8px;
+    border-radius: 12px;
+    border: 1px solid rgba(var(--neon-warm), 0.4);
+}
+
+.alert-icon {
+    width: 24px;
+    height: 24px;
+    color: rgb(var(--neon-warm));
+    filter: drop-shadow(0 0 5px rgba(var(--neon-warm), 0.8));
+}
+
+/* --- Le Texte --- */
+.alert-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.alert-title {
+    font-weight: 700;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: rgb(var(--neon-warm));
+    margin-bottom: 2px;
+}
+
+.alert-message {
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+/* --- Petit effet de barre de scan qui passe sur la carte --- */
+.scanline {
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.2),
+        transparent
+    );
+    animation: scanAnimation 4s infinite linear;
+    pointer-events: none;
+}
+
+/* --- Les Animations --- */
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(100px) perspective(500px) rotateY(-10deg);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0) perspective(500px) rotateY(0deg);
+    }
+}
+
+@keyframes warmPulse {
+    0% { box-shadow: 0 8px 32px 0 rgba(70, 60, 50, 0.15), 0 0 15px rgba(var(--neon-warm), 0.4); }
+    50% { box-shadow: 0 8px 32px 0 rgba(70, 60, 50, 0.15), 0 0 25px rgba(var(--neon-warm), 0.7); border-color: rgba(var(--neon-warm), 0.6);}
+    100% { box-shadow: 0 8px 32px 0 rgba(70, 60, 50, 0.15), 0 0 15px rgba(var(--neon-warm), 0.4); }
+}
+
+@keyframes scanAnimation {
+    0% { left: -100%; }
+    50%, 100% { left: 200%; }
+}
     </style>
 </head>
 <body>
@@ -309,7 +433,22 @@
     </a>
   </div>
 
-
+<div class="futuristic-alert-card">
+    <div class="alert-icon-container">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="alert-icon">
+            <path d="M3 7V5a2 2 0 0 1 2-2h2"></path>
+            <path d="M17 3h2a2 2 0 0 1 2 2v2"></path>
+            <path d="M21 17v2a2 2 0 0 1-2 2h-2"></path>
+            <path d="M7 21H5a2 2 0 0 1-2-2v-2"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+    </div>
+    <div class="alert-content">
+        <span class="alert-title">Action Requise</span>
+        <span class="alert-message">Veuillez faire une capture d'écran du QR code et la presenter aux vigile pour marquer votre presence. Merci</span>
+    </div>
+    <div class="scanline"></div>
+</div>
     <div class="neon-card">
         <div class="qr-wrapper">
             <img src="data:image/png;base64,{{ qr_code }}" alt="QR Code" class="qr-img">
