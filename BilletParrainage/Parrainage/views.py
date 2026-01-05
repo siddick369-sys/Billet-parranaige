@@ -891,12 +891,15 @@ from django.shortcuts import render
 from django.utils import timezone
 
 def home_view(request):
+    etudiant = get_object_or_404(EtudiantParrainage, token=token)
+
     """
     🏠 Page d'accueil principale du projet.
     Présente le concept, la sécurité et les capacités IA du système.
     """
     context = {
         "year": timezone.now().year,
+        "etu": etudiant,
     }
     return render(request, "home.html", context)
 
