@@ -891,6 +891,7 @@ from django.shortcuts import render
 from django.utils import timezone
 
 def home_view(request):
+    token_session= request.session.get('etudiant_token')
 
     """
     🏠 Page d'accueil principale du projet.
@@ -898,6 +899,7 @@ def home_view(request):
     """
     context = {
         "year": timezone.now().year,
+        "user": token_session,
     }
     return render(request, "home.html", context)
 
