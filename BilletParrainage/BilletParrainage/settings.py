@@ -400,16 +400,16 @@ DATABASES = {
 }
 
 
-EMAIL_HOST = "smtp.gmail.com"
+EMAIL_HOST = "smtp-relay.brevo.com"
 EMAIL_PORT = 465
 EMAIL_USE_TLS = False
 EMAIL_USE_SSL = True
 
 
-ADMIN_ALERT_EMAIL = "siddick369@gmail.com"
+ADMIN_ALERT_EMAIL = "9f4b2a001@smtp-brevo.com"
 
-EMAIL_HOST_USER = "siddick369@gmail.com"
-EMAIL_HOST_PASSWORD = "mrjgidquimrcosxw"
+EMAIL_HOST_USER = "9f4b2a001@smtp-brevo.com"
+EMAIL_HOST_PASSWORD = "K7VXJCdE8cx3rDmY"
 # 🧠 Clés perso (optionnelles)
 SCAN_SECURITY_KEY= "IUT-SCAN-SECRET-KEY-2025"
 VIGILE_SECRET_CODE= "IUT-SECURE-2025"

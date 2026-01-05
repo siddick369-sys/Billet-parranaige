@@ -8,7 +8,7 @@ from django.utils.html import strip_tags
 
 @shared_task
 def annuler_absents_task():
-    heure_debut = timezone.make_aware(datetime(2025, 12, 28, 19, 0, 0))
+    heure_debut = timezone.make_aware(datetime(2026, 2, 10, 19, 0, 0))
     limite = heure_debut + timedelta(minutes=30)
     maintenant = timezone.now()
 
@@ -24,7 +24,7 @@ def annuler_absents_task():
             send_mail(
                 subject="❌ Réservation annulée automatiquement — IUT Ngaoundéré",
                 message=plain_msg,
-                from_email="siddick369@gmail.com",
+                from_email="9f4b2a001@smtp-brevo.com",
                 recipient_list=[etu.email],
                 html_message=html_msg,
                 fail_silently=True,

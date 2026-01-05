@@ -34,7 +34,7 @@ class Command(BaseCommand):
                 send_mail(
                 subject="❌ Réservation annulée automatiquement — IUT Ngaoundéré",
                 message=plain_msg,
-                from_email="siddick369@gmail.com",
+                from_email="9f4b2a001@smtp-brevo.com",
                 recipient_list=[etu.email],
                 html_message=html_msg,
                 fail_silently=True,

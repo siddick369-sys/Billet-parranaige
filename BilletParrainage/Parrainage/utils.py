@@ -9,7 +9,7 @@ from django.utils import timezone
 def envoyer_code_verification(etudiant):
     def _send():
         sujet = "Votre code de vérification - Billet de Parrainage IUT Ngaoundéré"
-        from_email = "siddick369@gmail.com"  # Ton e-mail d’envoi
+        from_email = "9f4b2a001@smtp-brevo.com"  # Ton e-mail d’envoi
         to = [etudiant.email]
         # 🧠 1️⃣ — Génère le contenu HTML à partir du template
         html_message = render_to_string('email_template.html', {
