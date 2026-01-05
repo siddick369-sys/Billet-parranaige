@@ -987,7 +987,7 @@
 </div>
     
   <nav class="navbar">
-    <div class="logo">PARRAINAGE<span style="color:var(--gold)">.IA</span></div>
+    <div class="logo">PARRAINAGE<span style="color:var(--gold)">.IUT</span></div>
   
     <div class="nav-indicator"></div> <ul class="nav-links">
       <li><a href="#home" class="active">Accueil</a></li>
@@ -1486,16 +1486,20 @@ if (contactForm && feedbackModal) {
 
     const welcome = document.getElementById("welcomeScreen");
     const typedEl = document.getElementById("typedText");
-    const swirlLayer = welcome.querySelector(".swirl-layer");
+    // Sécurité si welcome n'existe pas
+    const swirlLayer = welcome ? welcome.querySelector(".swirl-layer") : null;
 
     const LOADER_DURATION = 14000;     // vidéo 14s
     const TEXT = "Bienvenue sur La plateforme";
 
     const TYPE_SPEED = 45;             // ms/lettre
-    const AFTER_TYPED_WAIT = 1200;      // pause après texte écrit
-    const FADE_OUT_TIME = 800;          // doit matcher ton CSS transition (welcome-screen)
+    const AFTER_TYPED_WAIT = 1200;     // pause après texte écrit
+    const FADE_OUT_TIME = 800;         // doit matcher ton CSS transition (welcome-screen)
 
-    // Bloquer scroll pendant loader
+    // Si pas de loader, on arrête
+    if (!loader) return;
+
+    // Bloquer scroll pendant toute la séquence (Loader + Welcome)
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
@@ -1503,46 +1507,42 @@ if (contactForm && feedbackModal) {
 
     // --- Particules ---
     function spawnSwirl(){
+      if (!swirlLayer) return;
       swirlLayer.innerHTML = "";
 
       const swirlCount = 46;
       const sparkCount = 18;
 
+      // ... (Garde ta logique de particules identique ici) ...
       for (let i = 0; i < swirlCount; i++){
         const p = document.createElement("span");
         p.className = "swirl";
-
         const radius = (70 + Math.random() * 260).toFixed(0) + "px";
         const duration = (2.4 + Math.random() * 2.8).toFixed(2) + "s";
         const delay = (Math.random() * 1.2).toFixed(2) + "s";
         const scale = (0.55 + Math.random() * 1.3).toFixed(2);
-
         p.style.setProperty("--radius", radius);
         p.style.setProperty("--scale", scale);
         p.style.animationDuration = duration;
         p.style.animationDelay = delay;
-
         swirlLayer.appendChild(p);
       }
-
       for (let i = 0; i < sparkCount; i++){
         const s = document.createElement("span");
         s.className = "spark";
-
         const radius = (60 + Math.random() * 240).toFixed(0) + "px";
         const duration = (1.8 + Math.random() * 2.4).toFixed(2) + "s";
         const delay = (Math.random() * 1.6).toFixed(2) + "s";
-
         s.style.setProperty("--radius", radius);
         s.style.animationDuration = duration;
         s.style.animationDelay = delay;
-
         swirlLayer.appendChild(s);
       }
     }
 
     // --- Typing ---
     function typeText(text, speed, done){
+      if(!typedEl) { done && done(); return; }
       typedEl.textContent = "";
       let i = 0;
       const timer = setInterval(() => {
@@ -1555,28 +1555,41 @@ if (contactForm && feedbackModal) {
       }, speed);
     }
 
-    function showWelcome(){
-      welcome.classList.remove("hidden");
-      requestAnimationFrame(() => welcome.classList.add("show"));
-
-      spawnSwirl(); // ✅ particules
-      typeText(TEXT, TYPE_SPEED, () => {
-        setTimeout(() => {
-          welcome.classList.remove("show");
-          setTimeout(() => welcome.classList.add("hidden"), FADE_OUT_TIME);
-        }, AFTER_TYPED_WAIT);
-      });
-    }
-
-    // --- Enchaînement ---
+    // --- Enchaînement (CORRIGÉ) ---
     setTimeout(() => {
+      
+      // 1. On prépare l'écran Welcome AVANT de supprimer le loader
+      // Il doit être visible (display block) mais caché derrière le loader
+      if (welcome) {
+          welcome.classList.remove("hidden");
+          welcome.classList.add("show");
+          spawnSwirl(); // Lance les particules
+      }
+
+      // 2. On fait disparaître le loader (révélant le Welcome Screen qui est dessous)
       loader.classList.add("is-hidden");
 
+      // 3. On lance l'écriture du texte
+      // On peut attendre un tout petit peu que le loader s'efface, ou lancer direct
+      setTimeout(() => {
+          typeText(TEXT, TYPE_SPEED, () => {
+            // FIN DE L'ANIMATION COMPLETE
+            setTimeout(() => {
+              // On cache l'écran Welcome
+              if(welcome) {
+                  welcome.classList.remove("show");
+                  setTimeout(() => welcome.classList.add("hidden"), FADE_OUT_TIME);
+              }
+              // On rend le scroll à l'utilisateur SEULEMENT MAINTENANT
+              document.body.style.overflow = prevOverflow || "";
+            }, AFTER_TYPED_WAIT);
+          });
+      }, 300); // Petit délai optionnel pour laisser le loader s'estomper un peu avant d'écrire
+
+      // 4. Nettoyage du DOM du loader
       setTimeout(() => {
         loader.remove();
-        document.body.style.overflow = prevOverflow || "";
-        showWelcome();
-      }, 520);
+      }, 520); // Temps de la transition CSS du loader
 
     }, LOADER_DURATION);
   });
