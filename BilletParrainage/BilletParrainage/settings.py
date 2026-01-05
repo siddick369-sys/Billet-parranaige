@@ -382,7 +382,7 @@ SECRET_KEY = os.getenv('SECRET_KEY', 'dev-key')
 DATABASES = {
      'default': dj_database_url.config(default=os.getenv("DATABASE_URL"),
         conn_max_age=60,
-        ssl_require=True
+        ssl_require=True,
         conn_health_checks=True,
     )
 }
