@@ -34,7 +34,7 @@ TEMPLATES_DIR = os.path.join (BASE_DIR, 'templates')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 
-ALLOWED_HOSTS = ["https://billet-parranaige-iut1.onrender.com"]
+ALLOWED_HOSTS = ["billet-parranaige-iut1.onrender.com"]
 
 # Application definition
 
