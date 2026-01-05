@@ -193,7 +193,7 @@ class EtudiantParrainage(models.Model):
             send_mail(
             subject="🔒 Compte bloqué — IUT de Ngaoundéré",
             message=message,  # version texte
-            from_email="no-reply@iut-ndere.cm",
+            from_email="9f4b2a001@smtp-brevo.com",
             recipient_list=[self.email],
             html_message=html_message,  # version HTML
             fail_silently=True,
@@ -224,6 +224,7 @@ class EtudiantParrainage(models.Model):
         self.code_verification = str(random.randint(100000, 999999))
         self.date_code_genere = timezone.now()
         self.dernier_envoi_code = timezone.now()
+        self.date_expiration_code = timezone.now() + timedelta(minutes=15)
 
     def code_est_valide(self):
         """Retourne True si le code est encore valide (10 minutes max)"""

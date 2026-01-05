@@ -271,7 +271,7 @@ def renvoyer_code(request, token):
     # Si l’étudiant est déjà vérifié, inutile de renvoyer un code
     if etu.est_verifie:
         messages.info(request, "✅ Votre compte est déjà vérifié, vous n’avez plus besoin de code.")
-        return render(request, 'verification.html', {'etu': etu})
+        return redirect('dashboard',token=etu.token)
 
     # Vérifie si le délai minimum est respecté
     if not etu.peut_renvoyer_code():
@@ -282,13 +282,13 @@ def renvoyer_code(request, token):
     # Génère un nouveau code
     etu.generer_code()
     etu.dernier_envoi_code = timezone.now()
-    etu.save(update_fields=['code_verification', 'dernier_envoi_code'])
+    etu.save()
 
     # Envoie le mail
     envoyer_code_verification(etu)
 
     messages.success(request, f"📩 Un nouveau code a été envoyé à votre adresse e-mail ({etu.email}).")
-    return render(request, 'verification.html', {'etu': etu})
+    return redirect('verification', token=etu.token)
 
 from django.shortcuts import get_object_or_404, redirect
 from django.contrib import messages
