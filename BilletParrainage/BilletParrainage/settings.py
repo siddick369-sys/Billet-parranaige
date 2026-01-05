@@ -87,7 +87,7 @@ JAZZMIN_SETTINGS = {
     "custom_js": "js/admin_custom.js",
 
     # --- LOGO ---
-    "site_logo": "images/logo_parrainage.png",  # ajoute ce fichier dans static/images/
+    "site_logo": "images/logo-iut.jpeg",  # ajoute ce fichier dans static/images/
 
     # --- ICONES (optionnel) ---
     "icons": {
