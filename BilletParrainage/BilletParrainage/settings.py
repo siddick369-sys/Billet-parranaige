@@ -404,7 +404,7 @@ SECURE_HSTS_PRELOAD = True
 # settings.py
 
 EMAIL_HOST = 'smtp-relay.brevo.com'
-EMAIL_PORT = 587
+EMAIL_PORT = 2525
 EMAIL_USE_TLS = True
 
 # --- TES IDENTIFIANTS BREVO ---
