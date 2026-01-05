@@ -976,8 +976,8 @@
       
       <div class="flip-container">
         <div class="flipper" id="flipper">
-          <img src="{% static 'Image/parrain.jpeg'%}" class="flip-img" alt="Intro 1">
-          <img src="{% static 'Image/bg.jpeg'%}" class="flip-img" alt="Intro 1">
+          <img src="{% static 'images/parrain.jpeg'%}" class="flip-img" alt="Intro 1">
+          <img src="{% static 'images/bg.jpeg'%}" class="flip-img" alt="Intro 1">
         </div>
       </div>
     </div>
@@ -1191,9 +1191,9 @@ burger.addEventListener("click", () => {
     const flipper = document.getElementById('flipper');
     if (flipper) {
         const images = [
-            "https://images.unsplash.com/photo-1523580494863-6f3031224c94?q=80&w=1000",
-            "https://images.unsplash.com/photo-1531482615713-2afd69097998?q=80&w=1000",
-            "https://images.unsplash.com/photo-1504384308090-c54be3852f33?q=80&w=1000"
+            "{% static 'images/parrain.jpeg' %}"
+            "{% static 'images/bg.jpeg'%}"
+            "{% static 'images/img6.jpeg'%}"
         ];
         let imgIndex = 0;
 
