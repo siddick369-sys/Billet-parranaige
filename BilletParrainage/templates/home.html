@@ -919,7 +919,7 @@
 /* --- CSS 3D FLIP CORRIGÉ --- */
 .flip-container {
     width: 300px; /* Ajuste selon ton design */
-    height: 400px;
+    height: 450px;
     perspective: 1000px;
     margin: 0 auto; /* Centrer si besoin */
 }
@@ -1377,56 +1377,106 @@ burger.addEventListener("click", () => {
     }
 
     // =========================================
-// 6. CONTACT FORM (EmailJS Real)
+// 6. CONTACT FORM (EmailJS Real + Anti-Spam/Insultes)
 // =========================================
 const contactForm = document.getElementById('contactForm');
 const feedbackModal = document.getElementById('feedbackModal');
 
 // Fermer la modal
 window.closeFeedback = function () {
-  if (feedbackModal) feedbackModal.classList.add('modal-hidden');
+    if (feedbackModal) feedbackModal.classList.add('modal-hidden');
 };
 
 if (contactForm && feedbackModal) {
-  const modalContent = document.getElementById('modalContent');
-  const feedbackTitle = document.getElementById('feedbackTitle');
-  const feedbackMessage = document.getElementById('feedbackMessage');
+    const modalContent = document.getElementById('modalContent');
+    const feedbackTitle = document.getElementById('feedbackTitle');
+    const feedbackMessage = document.getElementById('feedbackMessage');
 
-  // ⚠️ Remplace par tes vraies infos EmailJS
-  const SERVICE_ID = "service_jv26ku9";
-  const TEMPLATE_ID = "template_3as0j7q";
-  const PUBLIC_KEY = "1JDzSe_39VPXVSWyi"; // si tu n'as pas fait emailjs.init() dans le HTML
+    // ⚠️ Remplace par tes vraies infos EmailJS
+    const SERVICE_ID = "service_jv26ku9";
+    const TEMPLATE_ID = "template_3as0j7q";
+    const PUBLIC_KEY = "1JDzSe_39VPXVSWyi"; 
 
-  // Option A (recommandé): init ici si tu ne l'as pas fait dans le HTML
-  emailjs.init(PUBLIC_KEY);
+    emailjs.init(PUBLIC_KEY);
 
-  contactForm.addEventListener('submit', async function (event) {
-    event.preventDefault();
+    // --- FONCTION DE DÉTECTION DE CONTENU DOUTEUX ---
+    function isMessageInvalid(text) {
+        if (!text) return false;
+        const lowerText = text.toLowerCase().trim();
 
-    // Affiche la modal tout de suite (mode "envoi...")
-    feedbackModal.classList.remove('modal-hidden');
-    modalContent.classList.remove('error', 'success');
-    feedbackTitle.innerText = "ENVOI EN COURS…";
-    feedbackMessage.innerText = "Veuillez patienter une seconde.";
+        // 1. Liste d'insultes et vulgarités (français/anglais de base)
+        const insultsRegex = /\b(merde|con|connard|putain|salope|batard|idiot|imbécile|fuck|shit|encul|pd|pute|fdp)\b/i;
 
-    try {
-      // 🔥 Envoi EmailJS : récupère automatiquement les champs du form
-      // Tes champs doivent avoir des attributs name="" qui correspondent au template EmailJS
-      await emailjs.sendForm(SERVICE_ID, TEMPLATE_ID, this);
+        // 2. Messages inutiles ou triviaux (correspondance exacte ou partielle)
+        // Bloque: "bla bla", "yoyo", "je veux manger", "salut c'est moi" seul
+        const spamPhrasesRegex = /^(bla\s*bla|yoyo|salut\s+c'?est\s+moi|je\s+veux\s+manger|test|coucou|bonjour|yo)$/i;
 
-      modalContent.classList.add('success');
-      feedbackTitle.innerText = "MESSAGE ENVOYÉ";
-      feedbackMessage.innerText = "Nous avons bien reçu votre demande. Une réponse vous sera apportée sous 24h.";
-      this.reset();
-    } catch (err) {
-      console.error("EmailJS error:", err);
+        // 3. Détection de "Smash Clavier" / Gibberish
+        // Bloque les mots de plus de 20 lettres sans espace (ex: jxjdknbjxjeb...)
+        const longWordNoSpace = /[^\s]{20,}/;
+        // Bloque la répétition du même caractère plus de 4 fois (ex: aaaaaa, !!!!!)
+        const repetitiveChars = /(.)\1{4,}/;
 
-      modalContent.classList.add('error');
-      feedbackTitle.innerText = "ÉCHEC DE L'ENVOI";
-      feedbackMessage.innerText = "Une erreur technique est survenue. Veuillez réessayer ou vérifier votre connexion.";
+        // 4. Détection d'abus d'emojis (si le message est court et bourré de symboles)
+        // (Vérifie si le message contient très peu de lettres par rapport à sa longueur)
+        const isMostlySymbols = (str) => {
+            const letters = str.replace(/[^a-zA-Zà-üÀ-Ü]/g, "").length;
+            return str.length > 5 && letters < 2; // Plus de 5 chars mais moins de 2 lettres
+        };
+
+        if (insultsRegex.test(lowerText)) return "Propos inappropriés détectés.";
+        if (spamPhrasesRegex.test(lowerText)) return "Message détecté comme spam/inutile.";
+        if (longWordNoSpace.test(lowerText) || repetitiveChars.test(lowerText)) return "Message incompréhensible détecté.";
+        if (isMostlySymbols(lowerText)) return "Trop de symboles/emojis, veuillez écrire un texte.";
+
+        return false; // Le message est propre
     }
-  });
+
+    contactForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+
+        // Récupération du message (assure-toi que ton <textarea> a bien name="message" ou id="message")
+        // On cherche le champ qui sert de corps du message
+        const formData = new FormData(this);
+        // Adapte 'message' ici si le name="" de ton textarea est différent (ex: 'details', 'text')
+        const messageContent = formData.get('message') || this.querySelector('textarea').value; 
+
+        // --- 🔒 VÉRIFICATION ANTI-SPAM ---
+        const errorReason = isMessageInvalid(messageContent);
+
+        if (errorReason) {
+            // Si le message est bloqué, on affiche la modal en mode AVERTISSEMENT
+            feedbackModal.classList.remove('modal-hidden');
+            modalContent.classList.remove('success', 'error');
+            modalContent.classList.add('warning'); // Ajoute une classe CSS pour la couleur orange/jaune
+
+            feedbackTitle.innerText = "MESSAGE REFUSÉ";
+            feedbackMessage.innerText = `⚠️ ${errorReason}\nMerci de rester courtois et précis.`;
+            return; // 🛑 ON ARRÊTE TOUT ICI, pas d'envoi EmailJS
+        }
+
+        // --- ENVOI NORMAL SI TOUT EST OK ---
+        feedbackModal.classList.remove('modal-hidden');
+        modalContent.classList.remove('error', 'success', 'warning');
+        feedbackTitle.innerText = "ENVOI EN COURS…";
+        feedbackMessage.innerText = "Veuillez patienter une seconde.";
+
+        try {
+            await emailjs.sendForm(SERVICE_ID, TEMPLATE_ID, this);
+
+            modalContent.classList.add('success');
+            feedbackTitle.innerText = "MESSAGE ENVOYÉ";
+            feedbackMessage.innerText = "Nous avons bien reçu votre demande. Une réponse vous sera apportée sous 24h.";
+            this.reset();
+        } catch (err) {
+            console.error("EmailJS error:", err);
+            modalContent.classList.add('error');
+            feedbackTitle.innerText = "ÉCHEC DE L'ENVOI";
+            feedbackMessage.innerText = "Une erreur technique est survenue.";
+        }
+    });
 }
+
 
 
 });
