@@ -173,7 +173,7 @@ class EtudiantParrainage(models.Model):
             'code': self.code_reactivation,
             'ip': ip,
             'user_agent': user_agent,
-            'lien_reactivation': f"https://billet-parranaige-iut1.onrender.com//reactiver/{self.token}/"
+            'lien_reactivation': f"https://billet-parranaige-iut1.onrender.com/reactiver/{self.token}/"
         }
 
             # ✅ Génère le contenu HTML à partir du template
@@ -193,7 +193,7 @@ class EtudiantParrainage(models.Model):
             send_mail(
             subject="🔒 Compte bloqué — IUT de Ngaoundéré",
             message=message,  # version texte
-            from_email="9f4b2a001@smtp-brevo.com",
+            from_email="sasukenozel@gmail.com",
             recipient_list=[self.email],
             html_message=html_message,  # version HTML
             fail_silently=True,

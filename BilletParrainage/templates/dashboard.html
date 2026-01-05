@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mon Billet - IUT Ngaoundéré</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
-    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
         :root {
             /* --- PALETTE DE COULEURS --- */
@@ -328,8 +328,11 @@
     /* Police style "interface" */
     font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     color: var(--text-dark);
-    height: 100px;
-    width: 170px;
+    height: 70px;
+    width: 100px;
+    
+    cursor: pointer; /* Indique que c'est cliquable */
+    transition: transform 0.2s, box-shadow 0.2s;
     
     /* Animation d'entrée et de pulsation */
     animation: slideInRight 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards,
@@ -415,6 +418,11 @@
     0% { left: -100%; }
     50%, 100% { left: 200%; }
 }
+
+.futuristic-alert-card:active {
+    transform: scale(0.95); /* Petit effet d'enfoncement au clic */
+    box-shadow: 0 0 5px rgba(255, 180, 50, 0.8);
+}
     </style>
 </head>
 <body>
@@ -445,10 +453,17 @@
             <circle cx="12" cy="12" r="3"></circle>
         </svg>
     </div>
+    <div class="futuristic-alert-card" id="btnCapture" onclick="telechargerBillet()">
+    <div class="alert-icon-container">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="alert-icon">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+    </div>
     <div class="alert-content">
-        <span class="alert-title">Action Requise</span>
-        <span class="alert-message">Veuillez faire une capture d'écran du QR code 
-            la presenter aux vigile pour marquer votre presence. Merci</span>
+        <span class="alert-title">Télécharger le Billet</span>
+        <span class="alert-message">Cliquez ici pour sauvegarder le QR code et le présenter aux vigiles.</span>
     </div>
     <div class="scanline"></div>
 </div>
@@ -637,6 +652,37 @@
                 }
             });
         });
+
+
+        function telechargerBillet() {
+    const bouton = document.getElementById('btnCapture');
+    
+    // 1. On cache le bouton temporairement pour qu'il n'apparaisse pas sur la photo
+    bouton.style.display = 'none';
+
+    // 2. On capture tout le body (ou tu peux cibler un div spécifique comme document.getElementById('mon-billet'))
+    html2canvas(document.body, {
+        useCORS: true, // Important pour charger les images externes si besoin
+        scale: 2       // Meilleure qualité (HD)
+    }).then(canvas => {
+        
+        // 3. On crée un lien de téléchargement fictif
+        const link = document.createElement('a');
+        link.download = 'mon-billet-parrainage.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+
+        // 4. On réaffiche le bouton une fois fini
+        bouton.style.display = 'flex';
+        
+        // Petit feedback visuel (optionnel)
+        alert("Billet téléchargé dans votre galerie ! ✅");
+    }).catch(err => {
+        console.error("Erreur capture :", err);
+        bouton.style.display = 'flex'; // On réaffiche même en cas d'erreur
+        alert("Erreur lors de la capture. Veuillez faire une capture manuelle.");
+    });
+}
     </script>
 </body>
 </html>
