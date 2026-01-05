@@ -272,12 +272,6 @@
         </div>
     </div>
     
-    <div class="nav-return">
-        <a href="{% url 'accueil' %}" class="btn-return">
-        <i class="fas fa-arrow-left"></i> Retour Accueil
-        </a>
-    </div>
-
     <button id="btnCapture" class="btn-capture-flottant" onclick="telechargerBillet()">
         <i class="fas fa-camera"></i> Faire la capture d'écran
     </button>
@@ -328,6 +322,10 @@
             <a href="{% url 'deconnexion' token=etudiant.token %}" style="text-decoration:none;">
                 <button class="btn-neon">🚪 Déconnexion</button>
             </a>
+            <a href="{% url 'accueil' %}" class="btn-return">
+        <i class="fas fa-arrow-left"></i> Retour Accueil
+        </a>
+ 
         </div>
         
         <div style="margin-top: 20px; font-size: 0.7rem; color: #555;">
