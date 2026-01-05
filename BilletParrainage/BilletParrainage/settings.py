@@ -387,23 +387,34 @@ DATABASES = {
 }
 
 
-EMAIL_HOST = "smtp-relay.brevo.com"
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
-EMAIL_USE_SSL = False
 
 
-ADMIN_ALERT_EMAIL = "9f4b2a001@smtp-brevo.com"
+ADMIN_ALERT_EMAIL = "sasukenozel@gmail.com"
 
-EMAIL_HOST_USER = "9f4b2a001@smtp-brevo.com"
-EMAIL_HOST_PASSWORD = "K7VXJCdE8cx3rDmY"
-# 🧠 Clés perso (optionnelles)
 SCAN_SECURITY_KEY= "IUT-SCAN-SECRET-KEY-2025"
 VIGILE_SECRET_CODE= "IUT-SECURE-2025"
 
-DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 
 
 ALLOWED_HOSTS = ["*"]
 
 SECURE_HSTS_PRELOAD = True
+
+
+# settings.py
+
+EMAIL_HOST = 'smtp-relay.brevo.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+
+# --- TES IDENTIFIANTS BREVO ---
+# L'identifiant que Brevo t'a donné (celui de ton message)
+EMAIL_HOST_USER = '9f4b2a001@smtp-brevo.com'
+
+# Ta NOUVELLE clé secrète (que tu vas générer, pas celle postée ici)
+EMAIL_HOST_PASSWORD = 'K7VXJCdE8cx3rDmY'
+
+# --- TRES IMPORTANT ---
+# Ici, mets l'email avec lequel tu as créé le compte Brevo (ex: alexis@gmail.com)
+# C'est l'adresse que les gens verront comme expéditeur.
+DEFAULT_FROM_EMAIL = 'sasukenozel@gmail.com'
