@@ -130,3 +130,28 @@ a:hover {
     background: linear-gradient(45deg, #1a1a40, #d4af37);
     border-radius: 10px;
 }
+
+
+/* static/css/admin_custom.css */
+
+
+/* Cible l'image du logo dans la barre latérale */
+
+.brand-link .brand-image {
+    max-height: 40px !important;
+    /* Ajuste ce chiffre (ex: 30px, 35px) */
+    width: auto !important;
+    /* Garde les proportions */
+    opacity: 1 !important;
+    /* Assure qu'il est bien visible */
+    margin-top: 2px;
+    /* Petit ajustement vertical si besoin */
+}
+
+
+/* Optionnel : Si le logo est trop collé au texte */
+
+.brand-link {
+    display: flex;
+    align-items: center;
+}
