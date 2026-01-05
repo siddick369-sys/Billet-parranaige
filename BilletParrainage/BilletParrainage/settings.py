@@ -29,7 +29,7 @@ TEMPLATES_DIR = os.path.join (BASE_DIR, 'templates')
 
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 
 # Application definition
@@ -397,7 +397,7 @@ VIGILE_SECRET_CODE= "IUT-SECURE-2025"
 
 
 
-ALLOWED_HOSTS = ["*"]
+ALLOWED_HOSTS = ["https://billet-parranaige-iut1.onrender.com/"]
 
 SECURE_HSTS_PRELOAD = True
 
