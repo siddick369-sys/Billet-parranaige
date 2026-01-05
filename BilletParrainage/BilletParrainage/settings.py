@@ -22,6 +22,9 @@ TEMPLATES_DIR = os.path.join (BASE_DIR, 'templates')
 
 
 
+
+
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
@@ -31,6 +34,7 @@ TEMPLATES_DIR = os.path.join (BASE_DIR, 'templates')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 
+ALLOWED_HOSTS = ["https://billet-parranaige-iut1.onrender.com"]
 
 # Application definition
 
@@ -396,8 +400,6 @@ SCAN_SECURITY_KEY= "IUT-SCAN-SECRET-KEY-2025"
 VIGILE_SECRET_CODE= "IUT-SECURE-2025"
 
 
-
-ALLOWED_HOSTS = ["https://billet-parranaige-iut1.onrender.com/"]
 
 SECURE_HSTS_PRELOAD = True
 

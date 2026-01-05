@@ -231,7 +231,7 @@ def verification_view(request, token):
                     send_mail(
                         subject="🚨 Trop de tentatives de vérification — Billet Parrainage IUT",
                         message=plain_msg,
-                        from_email="9f4b2a001@smtp-brevo.com",
+                        from_email="sasukenozel@gmail.com",
                         recipient_list=[settings.ADMINS[0][1]],
                         html_message=html_msg,
                         fail_silently=True,
@@ -416,7 +416,7 @@ def profil_view(request, token):
                 send_mail(
                     subject="🚨 Tentatives suspectes — Mot de passe du vigile",
                     message=message,
-                    from_email="9f4b2a001@smtp-brevo.com",
+                    from_email="sasukenozel@gmail.com",
                     recipient_list=[settings.ADMINS[0][1]],  # Premier admin défini
                     html_message=html_message,
                     fail_silently=True,
@@ -455,7 +455,7 @@ def profil_view(request, token):
             send_mail(
                 subject="🎉 Confirmation de présence — Soirée de Parrainage IUT",
                 message=f"Bonjour {etudiant.prenom}, votre présence a été confirmée.",
-                from_email="9f4b2a001@smtp-brevo.com",
+                from_email="sasukenozel@gmail.com",
                 recipient_list=[etudiant.email],
                 html_message=html_message,
                 fail_silently=True,
@@ -570,7 +570,7 @@ def reactiver_compte_view(request, token):
             send_mail(
                 subject="🚨 Tentatives suspectes de réactivation",
                 message=message,
-                from_email="9f4b2a001@smtp-brevo.com",
+                from_email="sasukenozel@gmail.com",
                 recipient_list=[settings.ADMINS[0][1]],
                 html_message=html_message,
                 fail_silently=True,
