@@ -13,19 +13,6 @@ from datetime import timedelta
 import os
 from pathlib import Path
 import os
-import socket
-
-# 1. On sauvegarde la VRAIE fonction d'origine dans une variable
-original_getaddrinfo = socket.getaddrinfo
-
-# 2. On définit notre fonction qui force l'IPv4
-def force_ipv4_socket(host, port, family=0, type=0, proto=0, flags=0):
-    # On force la famille à AF_INET (IPv4)
-    # Et on appelle la variable "original_getaddrinfo", pas "socket.getaddrinfo" !
-    return original_getaddrinfo(host, port, socket.AF_INET, type, proto, flags)
-
-# 3. On remplace la fonction du système par la nôtre
-socket.getaddrinfo = force_ipv4_socket
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
