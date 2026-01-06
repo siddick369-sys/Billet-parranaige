@@ -1,50 +1,521 @@
-{% extends "base.html" %} {% block title %}Politique de confidentialité{% endblock %} {% block content %}
-<h1>Politique de confidentialité</h1>
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio Technique | IUT Connect+</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        /* --- VARIABLES & RESET --- */
+        :root {
+            --bg-dark: #050505;
+            --gold: #FFD700;
+            --cyan: #00f3ff;
+            --neon-blue: #0066ff;
+            --text-main: #e0e0e0;
+            --glass-bg: rgba(20, 20, 30, 0.6);
+            --border-color: rgba(0, 243, 255, 0.2);
+        }
 
-<p>Chez Billet de Parrainage, nous nous engageons à protéger vos données personnelles...</p>
+        * { box-sizing: border-box; }
 
-<h2>Données que nous collectons</h2>
-<ul>
-    <li>Email et prénom pour l’inscription.</li>
-    <li>Adresse IP pour la sécurité et les logs.</li>
-    <li>Données de navigation anonymisées.</li>
-</ul>
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Rajdhani', sans-serif; /* Police plus technique */
+            margin: 0; padding: 0;
+            overflow-x: hidden;
+        }
 
-<h2>Utilisation des données</h2>
-<p>Nous utilisons vos informations pour :</p>
-<ul>
-    <li>Gérer votre inscription et vérification.</li>
-    <li>Envoyer des e-mails de confirmation.</li>
-    <li>Améliorer la sécurité de notre plateforme.</li>
-</ul>
+        /* --- BACKGROUND ANIMATION (CANVAS) --- */
+        #neural-canvas {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
+        }
 
-<p>Les données ne sont jamais vendues à des tiers.</p>
-{% endblock %} {% extends "base.html" %} {% block title %}Conditions d'utilisation{% endblock %} {% block content %}
-<h1>Conditions d'utilisation</h1>
+        /* --- TYPOGRAPHIE --- */
+        h1, h2, h3, h4 { margin: 0; font-family: 'Orbitron', sans-serif; letter-spacing: 2px; }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px 100px;
+            position: relative;
+            z-index: 1;
+        }
 
-<p>En utilisant ce site, vous acceptez les termes suivants :</p>
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            color: #fff;
+            margin: 80px 0 50px;
+            text-shadow: 0 0 10px var(--cyan);
+            position: relative;
+            display: inline-block;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .section-title::after {
+            content: ''; display: block; width: 60px; height: 3px;
+            background: var(--gold); margin: 10px auto 0;
+            box-shadow: 0 0 10px var(--gold);
+        }
 
-<ul>
-    <li>Le service est fourni “tel quel”.</li>
-    <li>Vous êtes responsable de vos informations.</li>
-    <li>Toute activité abusive fera l’objet d’un blocage immédiat.</li>
-</ul>
+        /* --- HERO SECTION --- */
+        .hero {
+            height: 90vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            text-align: center;
+            perspective: 1000px;
+        }
 
-<p>Nous nous réservons le droit de modifier ces conditions à tout moment.</p>
-{% endblock %} {% extends "base.html" %} {% block title %}Mentions légales{% endblock %} {% block content %}
-<h1>Mentions légales</h1>
+        .hero h1 {
+            font-size: 4rem;
+            background: linear-gradient(180deg, #fff, var(--cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 15px rgba(0, 243, 255, 0.5));
+            animation: glitch 3s infinite;
+        }
 
-<p>Billet de Parrainage — IUT Ngaoundéré</p>
-<p>Développé par : [Ton Nom]</p>
-<p>Email : ton.email@example.com</p>
-<p>Hébergeur : [Hébergeur du site]</p>
-{% endblock %} {% extends "base.html" %} {% block title %}Politique des cookies{% endblock %} {% block content %}
-<h1>Politique des cookies</h1>
+        .hero p {
+            font-size: 1.5rem;
+            color: var(--gold);
+            margin-top: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
 
-<p>Ce site utilise des cookies pour :</p>
-<ul>
-    <li>Assurer la sécurité de la session.</li>
-    <li>Analyser la navigation (anonymement).</li>
-</ul>
+        /* --- TECH GRID (CERCKES PULSANTS) --- */
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 40px;
+            justify-items: center;
+        }
 
-<p>Vous pouvez désactiver les cookies dans les paramètres de votre navigateur.</p>
+        .tech-card {
+            width: 280px;
+            height: 280px; /* Carré par défaut */
+            background: var(--glass-bg);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(10px);
+            border-radius: 20px; /* Légèrement arrondi au début */
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+
+        .tech-card h3 { color: var(--cyan); margin-bottom: 15px; font-size: 1.5rem; transition: 0.3s; }
+        .tech-card ul { 
+            list-style: none; padding: 0; color: #ccc; font-size: 1.1rem; 
+            transition: opacity 0.3s;
+        }
+        .tech-card li { margin-bottom: 5px; }
+
+        /* EFFET HOVER/TAP TECH CARD */
+        .tech-card:hover, .tech-card:active {
+            border-radius: 50%; /* Devient un cercle */
+            border-color: var(--gold);
+            background: rgba(0, 0, 0, 0.8);
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+        }
+
+        /* Cacher la liste au survol pour ne garder que le titre centré */
+        .tech-card:hover ul {
+            opacity: 0;
+            height: 0;
+            overflow: hidden;
+        }
+
+        .tech-card:hover h3 {
+            transform: scale(1.3);
+            text-shadow: 0 0 10px var(--gold);
+            margin: 0;
+        }
+
+        /* ONDES PULSANTES (PSEUDO-ELEMENTS) */
+        .tech-card::before, .tech-card::after {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%; height: 100%;
+            border-radius: 50%;
+            border: 2px solid var(--gold);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .tech-card:hover::before { animation: pulseRing 2s linear infinite; }
+        .tech-card:hover::after { animation: pulseRing 2s linear infinite 1s; }
+
+        @keyframes pulseRing {
+            0% { width: 100%; height: 100%; opacity: 1; border-width: 2px; }
+            100% { width: 160%; height: 160%; opacity: 0; border-width: 0px; }
+        }
+
+        /* --- TEAM GRID (IMAGE BLUR + REVEAL) --- */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .team-card {
+            position: relative;
+            height: 400px;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            background: #000;
+            cursor: pointer;
+        }
+
+        /* Image de fond */
+        .team-bg {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            transition: all 0.5s ease;
+            opacity: 0.8;
+        }
+
+        /* Contenu caché par défaut */
+        .team-content {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.6); /* Fond sombre semi-transparent */
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.4s ease;
+            padding: 20px;
+            text-align: center;
+        }
+
+        /* EFFET HOVER/TAP TEAM CARD */
+        .team-card:hover .team-bg, .team-card:active .team-bg {
+            filter: blur(8px) grayscale(50%);
+            transform: scale(1.1);
+        }
+
+        .team-card:hover .team-content, .team-card:active .team-content {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .team-content h3 { color: var(--gold); font-size: 1.8rem; margin-bottom: 5px; }
+        .team-content .role { color: var(--cyan); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px; }
+        .team-content ul { list-style: none; padding: 0; color: #fff; text-align: left; }
+        .team-content li { margin-bottom: 8px; font-size: 0.9rem; }
+        .team-content i { color: var(--gold); margin-right: 8px; }
+
+        /* --- CHALLENGES --- */
+        .challenge-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .challenge-box {
+            background: linear-gradient(90deg, rgba(0, 243, 255, 0.05) 0%, transparent 100%);
+            border-left: 4px solid var(--cyan);
+            padding: 20px;
+            border-radius: 0 10px 10px 0;
+            transition: 0.3s;
+        }
+        .challenge-box:hover {
+            background: linear-gradient(90deg, rgba(0, 243, 255, 0.15) 0%, transparent 100%);
+            transform: translateX(10px);
+        }
+        .challenge-box h4 { color: #fff; margin-bottom: 5px; font-size: 1.3rem; }
+        .tag { background: #333; color: var(--cyan); padding: 2px 8px; font-size: 0.75rem; border-radius: 4px; margin-right: 5px; font-weight: bold; border: 1px solid var(--cyan); }
+
+        /* --- BUTTON CV (Electric Style) --- */
+        .cta-container { text-align: center; margin-top: 100px; }
+        
+        .btn-cyber {
+            position: relative;
+            display: inline-block;
+            padding: 15px 40px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            color: var(--cyan);
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            background: transparent;
+            border: 2px solid var(--cyan);
+            overflow: hidden;
+            transition: 0.3s;
+            box-shadow: 0 0 10px var(--cyan), inset 0 0 10px var(--cyan);
+        }
+
+        .btn-cyber:hover {
+            background: var(--cyan);
+            color: #000;
+            box-shadow: 0 0 40px var(--cyan), inset 0 0 20px var(--cyan);
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .tech-grid { grid-template-columns: 1fr; } /* Une colonne sur mobile */
+            .tech-card { width: 100%; max-width: 320px; } /* Adapter la largeur */
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="neural-canvas"></canvas>
+
+    <div class="container">
+        
+        <section class="hero">
+            <div style="margin-bottom: 20px;">
+                <i class="fas fa-microchip fa-3x" style="color: var(--cyan); animation: pulse 2s infinite;"></i>
+            </div>
+            <h1>Alexis Stéphane</h1>
+            <p>Architecte Solution & Lead Dev</p>
+            <div style="margin-top: 20px; font-size: 1rem; color: #aaa;">IUT NGAOUNDÉRÉ • RÉSEAUX & TÉLÉCOMS</div>
+        </section>
+
+        <h2 class="section-title">Noyau Technique</h2>
+        <div class="tech-grid">
+            <div class="tech-card">
+                <h3>Backend</h3>
+                <ul>
+                    <li>Python / Django 5</li>
+                    <li>PostgreSQL</li>
+                    <li>Threading Async</li>
+                    <li>REST API</li>
+                </ul>
+            </div>
+            <div class="tech-card">
+                <h3>Frontend</h3>
+                <ul>
+                    <li>Glassmorphism</li>
+                    <li>Canvas API</li>
+                    <li>JavaScript ES6+</li>
+                    <li>Responsive UI</li>
+                </ul>
+            </div>
+            <div class="tech-card">
+                <h3>Sécurité</h3>
+                <ul>
+                    <li>Regex Filtering</li>
+                    <li>Hachage PBKDF2</li>
+                    <li>Protection CSRF</li>
+                    <li>Anti-Spam AI</li>
+                </ul>
+            </div>
+        </div>
+
+        <h2 class="section-title">L'Escouade Backend</h2>
+        <div class="team-grid">
+            
+            <div class="team-card">
+                <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Tech Background" class="team-bg">
+                <div class="team-content">
+                    <h3>ABBA Saidou</h3>
+                    <div class="role">Architecture & Auth</div>
+                    <ul>
+                        <li><i class="fas fa-check"></i> Structure MVC/MVT</li>
+                        <li><i class="fas fa-check"></i> Auth Sessions/JWT</li>
+                        <li><i class="fas fa-check"></i> Gestion des Rôles</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="team-card">
+                <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Tech Background" class="team-bg">
+                <div class="team-content">
+                    <h3>Ibrahima Bapetel</h3>
+                    <div class="role">Data Engineer</div>
+                    <ul>
+                        <li><i class="fas fa-database"></i> Conception MCD/MLD</li>
+                        <li><i class="fas fa-database"></i> Optimisation SQL</li>
+                        <li><i class="fas fa-database"></i> Intégrité Référentielle</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="team-card">
+                <img src="https://images.unsplash.com/photo-1558494949-ef526b0042a0?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Tech Background" class="team-bg">
+                <div class="team-content">
+                    <h3>Ania Mardochée</h3>
+                    <div class="role">Admin & Algorithms</div>
+                    <ul>
+                        <li><i class="fas fa-code-branch"></i> Algorithme d'attribution</li>
+                        <li><i class="fas fa-lock"></i> Verrouillage SQL</li>
+                        <li><i class="fas fa-chart-line"></i> Dashboard Admin</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+
+        <h2 class="section-title">Protocoles & Solutions</h2>
+        <div class="challenge-container">
+            <div class="challenge-box">
+                <h4><i class="fas fa-bolt" style="color:var(--gold)"></i> Performance UX (Threading)</h4>
+                <div><span class="tag">PYTHON</span> <span class="tag">ASYNC</span></div>
+                <p style="color:#ccc; margin-top:5px;">Déportation de l'envoi SMTP en arrière-plan via Threading pour éviter le blocage de l'interface utilisateur.</p>
+            </div>
+
+            <div class="challenge-box">
+                <h4><i class="fas fa-shield-alt" style="color:var(--gold)"></i> Filtrage Anti-Spam</h4>
+                <div><span class="tag">REGEX</span> <span class="tag">SECURITY</span></div>
+                <p style="color:#ccc; margin-top:5px;">Algorithme de détection de "patterns" suspects et d'insultes avant même l'envoi au serveur.</p>
+            </div>
+
+            <div class="challenge-box">
+                <h4><i class="fas fa-mobile-alt" style="color:var(--gold)"></i> Optimisation Mobile</h4>
+                <div><span class="tag">JS</span> <span class="tag">CANVAS</span></div>
+                <p style="color:#ccc; margin-top:5px;">Adaptation dynamique de la charge graphique (Canvas) selon la puissance du périphérique.</p>
+            </div>
+        </div>
+
+        <div class="cta-container">
+            <a href="{% static 'docs/CV_Alexis_Stephane.pdf' %}" class="btn-cyber" download>
+                <i class="fas fa-download"></i> Télécharger CV
+            </a>
+            <p style="margin-top: 20px; font-family: 'Orbitron'; font-size: 0.9rem;">
+                <i class="fas fa-envelope"></i> <a href="mailto:siddick369@gmail.com" style="color: var(--text-main); text-decoration: none;">siddick369@gmail.com</a>
+            </p>
+        </div>
+
+    </div>
+
+    <script>
+    (function() {
+        const canvas = document.getElementById('neural-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        
+        // Détection mobile pour réduire les particules
+        const isMobile = window.innerWidth < 768;
+        const particleCount = isMobile ? 40 : 100; // Beaucoup moins sur mobile
+        const connectionDistance = isMobile ? 100 : 150;
+        
+        let particles = [];
+
+        function resize() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 0.5; // Vitesse lente
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.size = Math.random() * 2 + 1;
+                this.color = Math.random() > 0.5 ? '#00f3ff' : '#FFD700'; // Cyan ou Or
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                // Rebond bords
+                if (this.x < 0 || this.x > width) this.vx *= -1;
+                if (this.y < 0 || this.y > height) this.vy *= -1;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+        }
+
+        // Init particules
+        for (let i = 0; i < particleCount; i++) {
+            particles.push(new Particle());
+        }
+
+        // Souris interaction (désactivé sur mobile pour perf)
+        let mouse = { x: null, y: null };
+        if (!isMobile) {
+            window.addEventListener('mousemove', (e) => {
+                mouse.x = e.x;
+                mouse.y = e.y;
+            });
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            
+            // Mise à jour et dessin
+            particles.forEach((p, index) => {
+                p.update();
+                p.draw();
+
+                // Lignes de connexion
+                for (let j = index; j < particles.length; j++) {
+                    const p2 = particles[j];
+                    const dx = p.x - p2.x;
+                    const dy = p.y - p2.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist < connectionDistance) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(0, 243, 255, ${1 - dist / connectionDistance})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.stroke();
+                    }
+                }
+
+                // Interaction Souris (Ligne vers la souris)
+                if (!isMobile && mouse.x) {
+                    const dx = p.x - mouse.x;
+                    const dy = p.y - mouse.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 150) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(255, 215, 0, ${1 - dist / 150})`; // Ligne Or vers souris
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(mouse.x, mouse.y);
+                        ctx.stroke();
+                    }
+                }
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    })();
+    </script>
+</body>
+</html>

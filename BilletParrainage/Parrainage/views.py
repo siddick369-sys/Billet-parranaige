@@ -70,10 +70,6 @@ def inscription_view(request):
             messages.error(request, "❌ Ce matricule est déjà vérifié.")
             return render(request, 'inscriptions.html', {'data': data})
         # Vérifie le nombre de comptes associés à ce téléphone
-        compte_existant = EtudiantParrainage.objects.filter(telephone=data['telephone']).count()
-        if compte_existant >= 3:
-            messages.error(request, "🚫 Vous avez déjà créé le nombre maximal de comptes autorisés (3).")
-            return render(request, 'inscriptions.html', {'data': data})
         
         # 🔹 Anti-bot honeypot
         if request.POST.get('website'):
