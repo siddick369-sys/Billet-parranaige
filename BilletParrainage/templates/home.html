@@ -1481,25 +1481,41 @@ if (contactForm && feedbackModal) {
 </script>
 <script>
   window.addEventListener("load", () => {
+    // 1. Récupération des éléments
     const loader  = document.getElementById("videoLoader");
     const video   = document.getElementById("loaderVideo");
-
     const welcome = document.getElementById("welcomeScreen");
     const typedEl = document.getElementById("typedText");
-    // Sécurité si welcome n'existe pas
     const swirlLayer = welcome ? welcome.querySelector(".swirl-layer") : null;
+
+    // --- VÉRIFICATION DU "DÉJÀ VU" ---
+    // On regarde si la "clé" existe déjà dans la mémoire du navigateur
+    if (sessionStorage.getItem("animationPlayed")) {
+        // Si OUI : On cache tout immédiatement et on active le scroll
+        if (loader) loader.style.display = "none";
+        if (welcome) welcome.style.display = "none";
+        document.body.style.overflow = ""; // Assure que le scroll est actif
+        return; // ON ARRÊTE LE SCRIPT ICI
+    }
+
+    // Si NON (c'est la première fois) :
+    // On enregistre l'info pour la prochaine fois
+    sessionStorage.setItem("animationPlayed", "true");
+
+    // ----------------------------------------------------
+    // LA SUITE EST TON CODE D'ANIMATION (Exécuté seulement si 1ère fois)
+    // ----------------------------------------------------
 
     const LOADER_DURATION = 14000;     // vidéo 14s
     const TEXT = "Bienvenue sur La plateforme";
 
     const TYPE_SPEED = 45;             // ms/lettre
     const AFTER_TYPED_WAIT = 1200;     // pause après texte écrit
-    const FADE_OUT_TIME = 800;         // doit matcher ton CSS transition (welcome-screen)
+    const FADE_OUT_TIME = 800;         // doit matcher ton CSS transition
 
-    // Si pas de loader, on arrête
     if (!loader) return;
 
-    // Bloquer scroll pendant toute la séquence (Loader + Welcome)
+    // Bloquer scroll
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
@@ -1513,7 +1529,6 @@ if (contactForm && feedbackModal) {
       const swirlCount = 46;
       const sparkCount = 18;
 
-      // ... (Garde ta logique de particules identique ici) ...
       for (let i = 0; i < swirlCount; i++){
         const p = document.createElement("span");
         p.className = "swirl";
@@ -1555,41 +1570,32 @@ if (contactForm && feedbackModal) {
       }, speed);
     }
 
-    // --- Enchaînement (CORRIGÉ) ---
+    // --- Enchaînement ---
     setTimeout(() => {
       
-      // 1. On prépare l'écran Welcome AVANT de supprimer le loader
-      // Il doit être visible (display block) mais caché derrière le loader
       if (welcome) {
           welcome.classList.remove("hidden");
           welcome.classList.add("show");
-          spawnSwirl(); // Lance les particules
+          spawnSwirl();
       }
 
-      // 2. On fait disparaître le loader (révélant le Welcome Screen qui est dessous)
       loader.classList.add("is-hidden");
 
-      // 3. On lance l'écriture du texte
-      // On peut attendre un tout petit peu que le loader s'efface, ou lancer direct
       setTimeout(() => {
           typeText(TEXT, TYPE_SPEED, () => {
-            // FIN DE L'ANIMATION COMPLETE
             setTimeout(() => {
-              // On cache l'écran Welcome
               if(welcome) {
                   welcome.classList.remove("show");
                   setTimeout(() => welcome.classList.add("hidden"), FADE_OUT_TIME);
               }
-              // On rend le scroll à l'utilisateur SEULEMENT MAINTENANT
               document.body.style.overflow = prevOverflow || "";
             }, AFTER_TYPED_WAIT);
           });
-      }, 300); // Petit délai optionnel pour laisser le loader s'estomper un peu avant d'écrire
+      }, 300);
 
-      // 4. Nettoyage du DOM du loader
       setTimeout(() => {
         loader.remove();
-      }, 520); // Temps de la transition CSS du loader
+      }, 520);
 
     }, LOADER_DURATION);
   });
