@@ -41,23 +41,39 @@ def inscription_view(request):
     now = timezone.now()
 
     # 🔹 Vérifie la dernière tentative depuis cette IP
-    last_attempt = cache.get(f"inscription_{ip}")
-    if last_attempt and (now - last_attempt) < timedelta(seconds=60):
-        messages.error(request, "⏳ Trop de tentatives, réessayez dans une minute.")
-        return render(request, 'inscriptions.html')
-
-    cache.set(f"inscription_{ip}", now, timeout=60)
-
+    
     if request.method == 'POST':
         # 🔹 Récupération et nettoyage des données
         data = {k: request.POST.get(k, '').strip() for k in [
             'nom', 'prenom', 'matricule', 'mention', 'parcours', 'email', 'telephone'
         ]}
+        
 
         # 🔹 Vérifie les champs vides
         champs_vides = [k for k, v in data.items() if not v]
         if champs_vides:
             messages.error(request, f"⚠️ Veuillez remplir tous les champs : {', '.join(champs_vides)}.")
+            return render(request, 'inscriptions.html', {'data': data})
+        
+        # 2. Définition des limites maximales
+        limites = {
+            'nom': 60,
+            'prenom': 50,
+            'matricule': 15,
+            'mention': 100
+        }
+
+        # 3. Vérification de la longueur
+        erreurs = False
+        for champ, limite_max in limites.items():
+            valeur = data.get(champ, '')
+            if len(valeur) > limite_max:
+                # Envoi du message d'erreur à Django
+                messages.error(request, f"Le {champ} est trop long (maximum {limite_max} lettres).")
+                erreurs = True
+
+        if erreurs:
+            # On recharge la page avec les messages d'erreur
             return render(request, 'inscriptions.html', {'data': data})
 
         # 🔹 Validation du téléphone
@@ -75,6 +91,10 @@ def inscription_view(request):
         if request.POST.get('website'):
             messages.error(request, "🚫 Détection d’un bot automatisé.")
             return render(request, 'inscriptions.html')
+        
+        
+        cache.set(f"inscription_{ip}", now, timeout=60)
+
 
         # 🔹 Anti-spam IP (2 minutes)
         if EtudiantParrainage.objects.filter(

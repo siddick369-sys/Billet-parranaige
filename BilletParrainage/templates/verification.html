@@ -244,7 +244,7 @@
             </form>
 
             {% if temps_restant > 0 %}
-                <div id="timer">Renvoyer dans <span id="countdown">{{ temps_restant }}</span>s</div>
+                <div id="timer">Renvoyer dans <span id="countdown">2000</span>s</div>
             {% else %}
                 <form method="post" action="{% url 'renvoyer_code' token=etu.token %}" style="margin-top:10px;">
                     {% csrf_token %}
