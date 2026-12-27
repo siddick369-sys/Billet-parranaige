@@ -1,0 +1,6 @@
+# 09 — Mission Log
+
+| Mission | Date | Objective | Files Modified / Created | Tests Executed | Results | Remaining Issues / Notes | Git State |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **P0** | 2026-12-24 | Local repository discovery & persistent knowledge base bootstrap (read-only on app code). | Created `AGENTS.md`, `docs/project/00_PROJECT_CHARTER.md` through `09_MISSION_LOG.md`. | None (read-only discovery mission). | Knowledge base created and verified. | Hardcoded secrets in `settings.py`, `mot_de_passe_clair` exposure, middleware/model/Celery bugs, 0 tests. Pre-existing `M inscriptions.html` untouched. | `main` @ `76266e4a9690fc7560711951910b9ac15f7ed796` (uncommitted `M inscriptions.html` + new docs) |
+| **P0.1** | 2026-12-27 | Capture 6 interface screenshots, create ~10 MB legend PDF, and author enhanced `README.md` with exact launch instructions. | Created `README.md`, `docs/screenshots/*.png` (6 screens), `docs/Billet_Parrainage_Guide_Interfaces.pdf`, updated `08_CURRENT_STATE.md`, `09_MISSION_LOG.md`. | `manage.py check --settings=local_settings` (0 issues), live local UI render & screenshot capture on 6 routes. | All 6 screenshots captured, PDF & `README.md` generated. | App code (`BilletParrainage/`) untouched; P1 security remediation still pending. | `main` @ `76266e4a9690fc7560711951910b9ac15f7ed796` |
